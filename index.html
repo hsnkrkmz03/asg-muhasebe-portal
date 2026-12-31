@@ -305,6 +305,10 @@
                 <section id="view-dues" class="tab-view hidden fade-in space-y-5">
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
                         <div class="flex flex-wrap items-center gap-3">
+                            <button id="btnSaveDues" onclick="savePendingDues()" class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition-all">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span>Değişiklikleri Kaydet (<span id="pendingDuesCount">0</span>)</span>
+                            </button>
                             <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                                 <button onclick="setDuesYear(2025)" id="btnYear2025" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300">2025</button>
                                 <button onclick="setDuesYear(2026)" id="btnYear2026" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">2026</button>
@@ -1050,28 +1054,67 @@
             renderDuesMatrix();
         }
 
-        async function toggleDueCell(memberId, monthIdx) {
-            const arr = state.dues[currentDuesYear][memberId];
-            if (!arr) return;
-            const cur = arr[monthIdx];
+       let pendingDuesMap = new Map();
 
-            let nextCode = 'P', sheetStatus = 'ODENDI', msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.', amount = MONTHLY_DUE_AMOUNT;
-            if (cur === 'U') { nextCode = 'P'; sheetStatus = 'ODENDI'; msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.'; }
-            else if (cur === 'P') { nextCode = 'E'; sheetStatus = 'MUAF'; amount = 0; msg = 'Aidat muaf olarak işaretlendi.'; }
-            else { nextCode = 'U'; sheetStatus = 'ODENMEDI'; msg = 'Aidat ödenmedi olarak güncellendi.'; }
+function updateSaveDuesButton() {
+    const btn = document.getElementById('btnSaveDues');
+    const countEl = document.getElementById('pendingDuesCount');
+    if (!btn || !countEl) return;
+    countEl.textContent = pendingDuesMap.size;
+    btn.classList.toggle('hidden', pendingDuesMap.size === 0);
+    btn.classList.toggle('inline-flex', pendingDuesMap.size > 0);
+}
 
-            arr[monthIdx] = nextCode;
-            renderDuesMatrix();
-            renderDashboard();
+function toggleDueCell(memberId, monthIdx) {
+    const arr = state.dues[currentDuesYear][memberId];
+    if (!arr) return;
+    const cur = arr[monthIdx];
 
-            try {
-                await postToSheet('TOGGLE_DUE', { member_id: memberId, year: currentDuesYear, month: monthIdx + 1, status: sheetStatus, amount });
-                showToast(msg);
-            } catch (err) {
-                console.error(err);
-                showToast('Sheet güncellenirken hata oluştu.', 'error');
-            }
+    // 3'lü döngü: U (Ödenmedi) -> P (Ödendi) -> E (Muaf) -> U (Ödenmedi)
+    let nextCode = 'P', sheetStatus = 'ODENDI', amount = MONTHLY_DUE_AMOUNT;
+    if (cur === 'U') { nextCode = 'P'; sheetStatus = 'ODENDI'; amount = MONTHLY_DUE_AMOUNT; }
+    else if (cur === 'P') { nextCode = 'E'; sheetStatus = 'MUAF'; amount = 0; }
+    else { nextCode = 'U'; sheetStatus = 'ODENMEDI'; amount = MONTHLY_DUE_AMOUNT; }
+
+    arr[monthIdx] = nextCode;
+
+    // Değişikliği havuza yaz (aynı hücreye 5 kere tıklansa bile sadece SON hali tutulur)
+    const key = `${memberId}_${currentDuesYear}_${monthIdx + 1}`;
+    pendingDuesMap.set(key, {
+        member_id: memberId,
+        year: currentDuesYear,
+        month: monthIdx + 1,
+        status: sheetStatus,
+        amount: amount
+    });
+
+    renderDuesMatrix();
+    renderDashboard();
+    updateSaveDuesButton();
+}
+
+async function savePendingDues() {
+    if (pendingDuesMap.size === 0) return;
+    const btn = document.getElementById('btnSaveDues');
+    if (btn) btn.disabled = true;
+
+    const updates = Array.from(pendingDuesMap.values());
+    try {
+        const res = await postToSheet('BULK_SAVE_DUES', { updates });
+        if (res && res.success) {
+            pendingDuesMap.clear();
+            updateSaveDuesButton();
+            showToast(`${res.count} aidat değişikliği güvenle Google Sheets'e kaydedildi.`);
+        } else {
+            showToast('Kaydedilemedi: ' + (res?.error || 'Bilinmeyen hata'), 'error');
         }
+    } catch (err) {
+        console.error(err);
+        showToast('Toplu kayıt sırasında bağlantı hatası oluştu.', 'error');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
 
         function renderDuesMatrix() {
             const stats = getDuesStats(currentDuesYear);
