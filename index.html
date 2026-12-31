@@ -35,14 +35,12 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* Custom subtle scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         .dark ::-webkit-scrollbar-thumb { background: #334155; }
         .fade-in { animation: fadeIn 0.25s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        /* Toast animation */
         .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     </style>
@@ -83,7 +81,7 @@
                 <button onclick="switchTab('members')" data-tab="members" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
                     <i data-lucide="users" class="w-4 h-4"></i>
                     <span>Üye Yönetimi (CRM)</span>
-                    <span id="navMemberCount" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">8</span>
+                    <span id="navMemberCount" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
                 </button>
 
                 <button onclick="switchTab('dues')" data-tab="dues" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
@@ -133,12 +131,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Quick Add Transaction Button -->
                     <button onclick="openTransactionModal()" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>İşlem Ekle</span>
                     </button>
-                    <!-- Theme Toggle -->
                     <button onclick="toggleTheme()" title="Tema Değiştir" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                         <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                         <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
@@ -151,10 +147,8 @@
 
                 <!-- 1. DASHBOARD VIEW -->
                 <section id="view-dashboard" class="tab-view fade-in space-y-6">
-                    <!-- KPI Cards Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <!-- Total Balance -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Toplam Kasa & Banka</span>
                                 <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -167,8 +161,7 @@
                             </p>
                         </div>
 
-                        <!-- Official Balance -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Resmi Bütçe Net</span>
                                 <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -179,8 +172,7 @@
                             <p id="kpiOfficialSub" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Gelir: 0 ₺ | Gider: 0 ₺</p>
                         </div>
 
-                        <!-- Unofficial Balance -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gayriresmi Bütçe Net</span>
                                 <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -191,8 +183,7 @@
                             <p id="kpiUnofficialSub" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Gelir: 0 ₺ | Gider: 0 ₺</p>
                         </div>
 
-                        <!-- Dues Collection Rate -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">2026 Aidat Tahsilat Oranı</span>
                                 <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
@@ -206,9 +197,7 @@
                         </div>
                     </div>
 
-                    <!-- Chart + Unpaid Summary Row -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Budget Comparison Chart -->
                         <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
@@ -222,7 +211,6 @@
                             </div>
                         </div>
 
-                        <!-- Unpaid Dues Quick Card -->
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
@@ -231,13 +219,10 @@
                                 </div>
                                 <button onclick="switchTab('dues')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Tümü</button>
                             </div>
-                            <div id="dashboardUnpaidList" class="space-y-2.5 flex-1 overflow-y-auto max-h-[240px] pr-1">
-                                <!-- Filled dynamically -->
-                            </div>
+                            <div id="dashboardUnpaidList" class="space-y-2.5 flex-1 overflow-y-auto max-h-[240px] pr-1"></div>
                         </div>
                     </div>
 
-                    <!-- Recent Transactions Table -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                             <div>
@@ -259,9 +244,7 @@
                                         <th class="px-5 py-3 font-semibold text-right">Tutar</th>
                                     </tr>
                                 </thead>
-                                <tbody id="dashboardRecentTx" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                    <!-- Filled dynamically -->
-                                </tbody>
+                                <tbody id="dashboardRecentTx" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -284,13 +267,18 @@
                             <select id="memberStatusFilter" onchange="renderMembers()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <option value="ALL">Tüm Durumlar</option>
                                 <option value="Aktif">Aktif</option>
-                                <option value="Çıkış">Çıkış</option>
+                                <option value="Pasif">Pasif / Çıkış</option>
                             </select>
                         </div>
-                        <button onclick="openMemberModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0">
-                            <i data-lucide="user-plus" class="w-4 h-4"></i>
-                            <span>Yeni Üye Ekle</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button id="btnBulkDeleteMembers" onclick="bulkDeleteMembers()" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> Seçilenleri Sil (<span id="selectedMemberCount">0</span>)
+                            </button>
+                            <button onclick="openMemberModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>Yeni Üye Ekle</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -298,16 +286,16 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <th class="px-4 py-3.5 w-10"><input type="checkbox" id="selectAllMembers" onchange="toggleSelectAll('members', this.checked)" class="rounded border-slate-300"></th>
                                         <th class="px-5 py-3.5 font-semibold">Üye Adı</th>
                                         <th class="px-5 py-3.5 font-semibold">Üyelik Tipi</th>
                                         <th class="px-5 py-3.5 font-semibold">Kurul / Görev</th>
                                         <th class="px-5 py-3.5 font-semibold">Uygulama (App)</th>
                                         <th class="px-5 py-3.5 font-semibold">Durum</th>
+                                        <th class="px-5 py-3.5 font-semibold text-right">İşlemler</th>
                                     </tr>
                                 </thead>
-                                <tbody id="membersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                    <!-- Filled dynamically -->
-                                </tbody>
+                                <tbody id="membersTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -332,7 +320,6 @@
                         </div>
                     </div>
 
-                    <!-- Dues Summary Mini Strip -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
                             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Seçili Yıl Tahsilat</span>
@@ -348,11 +335,10 @@
                         </div>
                     </div>
 
-                    <!-- Interactive Matrix Table -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
                             <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-emerald-500"></i>
-                            <span>Durumunu değiştirmek için herhangi bir ay hücresine tıklayın. Değişiklikler anlık kaydedilir.</span>
+                            <span>Tıklama sırası: <strong>Ödenmedi (✗) → Ödendi (✓) → Muaf (—)</strong>. Değişiklikler Google Sheets'e anlık kaydedilir.</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse min-w-[820px]">
@@ -374,9 +360,7 @@
                                         <th class="px-4 py-3 text-right font-semibold">Kalan Borç</th>
                                     </tr>
                                 </thead>
-                                <tbody id="duesMatrixBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                    <!-- Filled dynamically -->
-                                </tbody>
+                                <tbody id="duesMatrixBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -386,13 +370,11 @@
                 <section id="view-transactions" class="tab-view hidden fade-in space-y-5">
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
                         <div class="flex flex-wrap items-center gap-2">
-                            <!-- Book Type Tabs -->
                             <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                                 <button onclick="setTxBookFilter('ALL')" data-book="ALL" class="tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">Tümü</button>
                                 <button onclick="setTxBookFilter('Resmi')" data-book="Resmi" class="tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Resmi</button>
                                 <button onclick="setTxBookFilter('Gayriresmi')" data-book="Gayriresmi" class="tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Gayriresmi</button>
                             </div>
-                            <!-- Type Filter -->
                             <select id="txTypeFilter" onchange="renderTransactions()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <option value="ALL">Gelir & Gider</option>
                                 <option value="Gelir">Sadece Gelir (+)</option>
@@ -400,10 +382,15 @@
                             </select>
                         </div>
 
-                        <button onclick="openTransactionModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            <span>Yeni Gelir / Gider Ekle</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button id="btnBulkDeleteTx" onclick="bulkDeleteTransactions()" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> Seçilenleri Sil (<span id="selectedTxCount">0</span>)
+                            </button>
+                            <button onclick="openTransactionModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Yeni Gelir / Gider Ekle</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -411,17 +398,17 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 dark:bg-slate-800/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        <th class="px-4 py-3.5 w-10"><input type="checkbox" id="selectAllTx" onchange="toggleSelectAll('tx', this.checked)" class="rounded border-slate-300"></th>
                                         <th class="px-5 py-3.5 font-semibold">Tarih</th>
                                         <th class="px-5 py-3.5 font-semibold">Açıklama / Kalem</th>
                                         <th class="px-5 py-3.5 font-semibold">Kategori</th>
                                         <th class="px-5 py-3.5 font-semibold">Defter</th>
                                         <th class="px-5 py-3.5 font-semibold">Tür</th>
                                         <th class="px-5 py-3.5 font-semibold text-right">Tutar</th>
+                                        <th class="px-5 py-3.5 font-semibold text-right">İşlemler</th>
                                     </tr>
                                 </thead>
-                                <tbody id="transactionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                    <!-- Filled dynamically -->
-                                </tbody>
+                                <tbody id="transactionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -429,7 +416,6 @@
 
                 <!-- 5. EVENTS & SHIFTS (MOTOFEST) VIEW -->
                 <section id="view-events" class="tab-view hidden fade-in space-y-6">
-                    <!-- Motofest Budget Header Card -->
                     <div class="bg-gradient-to-br from-slate-900 via-slate-850 to-indigo-950 rounded-2xl p-6 text-white shadow-lg border border-slate-800">
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                             <div>
@@ -444,20 +430,19 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10">
                                 <p class="text-xs text-slate-300 mb-1">Toplanan Gelir</p>
-                                <p id="motofestIncome" class="text-2xl font-bold text-emerald-400">35.000 ₺</p>
+                                <p id="motofestIncome" class="text-2xl font-bold text-emerald-400">0 ₺</p>
                             </div>
                             <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10">
                                 <p class="text-xs text-slate-300 mb-1">Toplam Harcama</p>
-                                <p id="motofestExpense" class="text-2xl font-bold text-rose-400">9.600 ₺</p>
+                                <p id="motofestExpense" class="text-2xl font-bold text-rose-400">0 ₺</p>
                             </div>
                             <div class="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/10">
                                 <p class="text-xs text-slate-300 mb-1">Net Kalan Bütçe</p>
-                                <p id="motofestNet" class="text-2xl font-bold text-white">25.400 ₺</p>
+                                <p id="motofestNet" class="text-2xl font-bold text-white">0 ₺</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Shift Schedule Table -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-100 dark:border-slate-800">
                             <h3 class="font-bold text-sm text-slate-900 dark:text-white">Görevli & Nöbet Çizelgesi (2 - 6 Eylül)</h3>
@@ -473,9 +458,7 @@
                                         <th class="px-5 py-3.5 font-semibold">Saat 14:00</th>
                                     </tr>
                                 </thead>
-                                <tbody id="motofestShiftsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                    <!-- Filled dynamically -->
-                                </tbody>
+                                <tbody id="motofestShiftsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
@@ -485,11 +468,11 @@
         </div>
     </div>
 
-    <!-- MODAL: Add New Member -->
+    <!-- MODAL: Add / Edit Member -->
     <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base text-slate-900 dark:text-white">Yeni Üye Ekle</h3>
+                <h3 class="font-bold text-base text-slate-900 dark:text-white">Üye Ekle / Düzenle</h3>
                 <button onclick="closeMemberModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
@@ -512,7 +495,7 @@
                         <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Durum</label>
                         <select id="newMemberStatus" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="Aktif">Aktif</option>
-                            <option value="Çıkış">Çıkış</option>
+                            <option value="Pasif">Pasif</option>
                         </select>
                     </div>
                 </div>
@@ -532,11 +515,11 @@
         </div>
     </div>
 
-    <!-- MODAL: Add New Transaction -->
+    <!-- MODAL: Add / Edit Transaction -->
     <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-base text-slate-900 dark:text-white">Yeni Gelir / Gider Ekle</h3>
+                <h3 class="font-bold text-base text-slate-900 dark:text-white">Gelir / Gider Ekle - Düzenle</h3>
                 <button onclick="closeTransactionModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
@@ -579,6 +562,9 @@
                         <option value="Motofest">Motofest</option>
                         <option value="Bağış">Bağış</option>
                         <option value="Kırtasiye / Kaşe">Kırtasiye / Kaşe</option>
+                        <option value="Reklam / Kırtasiye">Reklam / Kırtasiye</option>
+                        <option value="Toplantı / İkram / Gezi">Toplantı / İkram / Gezi</option>
+                        <option value="Genel">Genel</option>
                         <option value="Diğer">Diğer</option>
                     </select>
                 </div>
@@ -593,8 +579,7 @@
     <!-- Toast Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
 
-
-<script>
+    <script>
         // ============================================================
         // 0. GOOGLE SHEETS API BAĞLANTISI
         // ============================================================
@@ -611,28 +596,21 @@
 
         let editingMemberId = null;
         let editingTxId = null;
+        let selectedMemberIds = new Set();
+        let selectedTxIds = new Set();
 
         const state = {
             members: [],
-            dues: {
-                2025: {},
-                2026: {}
-            },
+            dues: { 2025: {}, 2026: {} },
             transactions: [],
             motofestShifts: []
         };
 
-        // Sayfa açıldığında tüm gerçek verileri Google Sheets'ten çek
         async function verileriYukle() {
-            if (!API_URL || API_URL.includes("BURAYA_KENDI_LINKINIZI_YAPISTIRIN")) {
-                showToast("Lütfen kodun en üstüne Google Apps Script API linkinizi yapıştırın.", "error");
-                return;
-            }
             try {
                 const res = await fetch(API_URL);
                 const data = await res.json();
 
-                // 1) Üyeleri güvenli şekilde dönüştür
                 state.members = (data.uyeler || []).map(u => ({
                     id: u.id,
                     name: String(u.full_name ?? '').trim(),
@@ -642,7 +620,6 @@
                     status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
                 })).filter(m => m.name !== '');
 
-                // 2) Aidatları matrise dönüştür
                 state.dues = { 2025: {}, 2026: {} };
                 state.members.forEach(m => {
                     state.dues[2025][m.id] = Array(12).fill(m.type === 'Aidatsız' ? 'E' : 'U');
@@ -656,7 +633,6 @@
                     }
                 });
 
-                // 3) İşlemleri (Gelir/Gider) dönüştür
                 state.transactions = (data.islemler || []).map(t => ({
                     id: t.id,
                     date: String(t.tx_date ?? '').split('T')[0],
@@ -667,7 +643,6 @@
                     amount: Number(t.amount) || 0
                 })).filter(t => t.desc !== '').sort((a, b) => new Date(b.date) - new Date(a.date));
 
-                // 4) Motofest Nöbetlerini dönüştür
                 const shiftMap = {};
                 (data.nobetler || []).forEach(n => {
                     const d = String(n.shift_date ?? '').trim();
@@ -694,6 +669,7 @@
             renderDuesMatrix();
             renderTransactions();
             renderEvents();
+            updateBulkButtons();
         }
 
         async function postToSheet(action, data) {
@@ -744,7 +720,88 @@
         }
 
         // ============================================================
-        // 3. NAVIGATION
+        // 3. BULK SELECTION HELPERS
+        // ============================================================
+        function toggleRowSelection(kind, id, checked) {
+            const set = kind === 'members' ? selectedMemberIds : selectedTxIds;
+            if (checked) set.add(String(id));
+            else set.delete(String(id));
+            updateBulkButtons();
+        }
+
+        function toggleSelectAll(kind, checked) {
+            const set = kind === 'members' ? selectedMemberIds : selectedTxIds;
+            const list = kind === 'members' ? state.members : state.transactions;
+            set.clear();
+            if (checked) list.forEach(item => set.add(String(item.id)));
+            updateBulkButtons();
+            if (kind === 'members') renderMembers();
+            else renderTransactions();
+        }
+
+        function updateBulkButtons() {
+            const mBtn = document.getElementById('btnBulkDeleteMembers');
+            const tBtn = document.getElementById('btnBulkDeleteTx');
+            if (mBtn) {
+                document.getElementById('selectedMemberCount').textContent = selectedMemberIds.size;
+                mBtn.classList.toggle('hidden', selectedMemberIds.size === 0);
+                mBtn.classList.toggle('inline-flex', selectedMemberIds.size > 0);
+            }
+            if (tBtn) {
+                document.getElementById('selectedTxCount').textContent = selectedTxIds.size;
+                tBtn.classList.toggle('hidden', selectedTxIds.size === 0);
+                tBtn.classList.toggle('inline-flex', selectedTxIds.size > 0);
+            }
+        }
+
+        async function bulkDeleteMembers() {
+            const ids = Array.from(selectedMemberIds);
+            if (ids.length === 0) return;
+            if (!confirm(`Seçili ${ids.length} üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+            try {
+                const res = await postToSheet('BULK_DELETE_MEMBERS', { ids });
+                if (res && res.success) {
+                    state.members = state.members.filter(x => !selectedMemberIds.has(String(x.id)));
+                    selectedMemberIds.clear();
+                    const allBox = document.getElementById('selectAllMembers');
+                    if (allBox) allBox.checked = false;
+                    updateBulkButtons();
+                    renderAll();
+                    showToast(`${res.deleted} üye Google Sheets üzerinden silindi.`);
+                } else {
+                    showToast('Silinemedi: ' + (res?.error || 'Bilinmeyen hata'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Toplu silme sırasında bağlantı hatası oluştu.', 'error');
+            }
+        }
+
+        async function bulkDeleteTransactions() {
+            const ids = Array.from(selectedTxIds);
+            if (ids.length === 0) return;
+            if (!confirm(`Seçili ${ids.length} gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+            try {
+                const res = await postToSheet('BULK_DELETE_TRANSACTIONS', { ids });
+                if (res && res.success) {
+                    state.transactions = state.transactions.filter(x => !selectedTxIds.has(String(x.id)));
+                    selectedTxIds.clear();
+                    const allBox = document.getElementById('selectAllTx');
+                    if (allBox) allBox.checked = false;
+                    updateBulkButtons();
+                    renderAll();
+                    showToast(`${res.deleted} işlem Google Sheets üzerinden silindi.`);
+                } else {
+                    showToast('Silinemedi: ' + (res?.error || 'Bilinmeyen hata'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Toplu silme sırasında bağlantı hatası oluştu.', 'error');
+            }
+        }
+
+        // ============================================================
+        // 4. NAVIGATION
         // ============================================================
         const tabMeta = {
             dashboard: { title: 'Genel Bakış (Dashboard)', sub: 'Afyon Scooter ve Motosiklet Derneği güncel finansal özeti' },
@@ -783,7 +840,7 @@
         }
 
         // ============================================================
-        // 4. FINANCIAL CALCULATIONS
+        // 5. FINANCIAL CALCULATIONS
         // ============================================================
         function getFinancialStats() {
             let offInc = 0, offExp = 0, unoffInc = 0, unoffExp = 0;
@@ -828,8 +885,7 @@
             const totalActive = paidCount + unpaidCount;
             const rate = totalActive > 0 ? Math.round((paidCount / totalActive) * 100) : 0;
             return {
-                paidCount,
-                unpaidCount,
+                paidCount, unpaidCount,
                 paidAmount: paidCount * MONTHLY_DUE_AMOUNT,
                 unpaidAmount: unpaidCount * MONTHLY_DUE_AMOUNT,
                 rate,
@@ -838,7 +894,7 @@
         }
 
         // ============================================================
-        // 5. RENDER FUNCTIONS
+        // 6. RENDER FUNCTIONS
         // ============================================================
         function renderDashboard() {
             const fin = getFinancialStats();
@@ -886,7 +942,6 @@
                     </tr>
                 `).join('');
             }
-
             renderBudgetChart();
         }
 
@@ -900,37 +955,19 @@
             const gridColor = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.8)';
 
             if (budgetChartInstance) budgetChartInstance.destroy();
-
             budgetChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: ['Resmi Bütçe', 'Gayriresmi Bütçe'],
                     datasets: [
-                        {
-                            label: 'Gelir (₺)',
-                            data: [fin.offInc, fin.unoffInc],
-                            backgroundColor: '#10b981',
-                            borderRadius: 8,
-                            barPercentage: 0.55
-                        },
-                        {
-                            label: 'Gider (₺)',
-                            data: [fin.offExp, fin.unoffExp],
-                            backgroundColor: '#f43f5e',
-                            borderRadius: 8,
-                            barPercentage: 0.55
-                        }
+                        { label: 'Gelir (₺)', data: [fin.offInc, fin.unoffInc], backgroundColor: '#10b981', borderRadius: 8, barPercentage: 0.55 },
+                        { label: 'Gider (₺)', data: [fin.offExp, fin.unoffExp], backgroundColor: '#f43f5e', borderRadius: 8, barPercentage: 0.55 }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { color: textColor, font: { family: 'Inter', size: 12 }, boxWidth: 12, usePointStyle: true }
-                        }
-                    },
+                    plugins: { legend: { position: 'top', labels: { color: textColor, font: { family: 'Inter', size: 12 }, boxWidth: 12, usePointStyle: true } } },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Inter', size: 12, weight: '600' } } },
                         y: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'Inter', size: 11 } } }
@@ -945,9 +982,7 @@
             const sFilter = document.getElementById('memberStatusFilter').value;
 
             const filtered = state.members.filter(m => {
-                const memberName = String(m.name ?? '').toLowerCase();
-                const memberRole = String(m.role ?? '').toLowerCase();
-                const matchQ = memberName.includes(q) || memberRole.includes(q);
+                const matchQ = String(m.name ?? '').toLowerCase().includes(q) || String(m.role ?? '').toLowerCase().includes(q);
                 const matchT = tFilter === 'ALL' || m.type === tFilter;
                 const matchS = sFilter === 'ALL' || m.status === sFilter;
                 return matchQ && matchT && matchS;
@@ -955,7 +990,7 @@
 
             const tbody = document.getElementById('membersTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
                 return;
             }
 
@@ -964,10 +999,9 @@
                 const initials = String(m.name ?? '').split(' ').filter(Boolean).map(w => w[0]).slice(0,2).join('');
                 return `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td class="px-4 py-3.5"><input type="checkbox" ${selectedMemberIds.has(String(m.id)) ? 'checked' : ''} onchange="toggleRowSelection('members', '${m.id}', this.checked)" class="rounded border-slate-300"></td>
                     <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">
-                            ${initials || '?'}
-                        </div>
+                        <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">${initials || '?'}</div>
                         <span>${m.name}</span>
                     </td>
                     <td class="px-5 py-3.5">
@@ -1016,44 +1050,22 @@
             renderDuesMatrix();
         }
 
-async function toggleDueCell(memberId, monthIdx) {
+        async function toggleDueCell(memberId, monthIdx) {
             const arr = state.dues[currentDuesYear][memberId];
             if (!arr) return;
             const cur = arr[monthIdx];
 
-            // 3'lü döngü: U (Ödenmedi) -> P (Ödendi) -> E (Muaf) -> U (Ödenmedi)
-            let nextCode = 'P';
-            let sheetStatus = 'ODENDI';
-            let msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.';
-            let amount = MONTHLY_DUE_AMOUNT;
-
-            if (cur === 'U') {
-                nextCode = 'P';
-                sheetStatus = 'ODENDI';
-                msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.';
-            } else if (cur === 'P') {
-                nextCode = 'E';
-                sheetStatus = 'MUAF';
-                amount = 0;
-                msg = 'Aidat muaf olarak işaretlendi.';
-            } else {
-                nextCode = 'U';
-                sheetStatus = 'ODENMEDI';
-                msg = 'Aidat ödenmedi olarak güncellendi.';
-            }
+            let nextCode = 'P', sheetStatus = 'ODENDI', msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.', amount = MONTHLY_DUE_AMOUNT;
+            if (cur === 'U') { nextCode = 'P'; sheetStatus = 'ODENDI'; msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.'; }
+            else if (cur === 'P') { nextCode = 'E'; sheetStatus = 'MUAF'; amount = 0; msg = 'Aidat muaf olarak işaretlendi.'; }
+            else { nextCode = 'U'; sheetStatus = 'ODENMEDI'; msg = 'Aidat ödenmedi olarak güncellendi.'; }
 
             arr[monthIdx] = nextCode;
             renderDuesMatrix();
             renderDashboard();
 
             try {
-                await postToSheet('TOGGLE_DUE', {
-                    member_id: memberId,
-                    year: currentDuesYear,
-                    month: monthIdx + 1,
-                    status: sheetStatus,
-                    amount: amount
-                });
+                await postToSheet('TOGGLE_DUE', { member_id: memberId, year: currentDuesYear, month: monthIdx + 1, status: sheetStatus, amount });
                 showToast(msg);
             } catch (err) {
                 console.error(err);
@@ -1077,13 +1089,10 @@ async function toggleDueCell(memberId, monthIdx) {
                 const arr = (state.dues[currentDuesYear] && state.dues[currentDuesYear][m.id]) || Array(12).fill('E');
                 const unpaidCount = arr.filter(x => x === 'U').length;
                 const cells = arr.map((st, idx) => {
-                    let cls = 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400';
-                    let label = '—';
+                    let cls = 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400', label = '—';
                     if (st === 'P') { cls = 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm'; label = '✓'; }
                     if (st === 'U') { cls = 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm'; label = '✗'; }
-                    return `<td class="px-1 py-2.5 text-center">
-                        <button onclick="toggleDueCell('${m.id}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold transition-transform active:scale-90 ${cls}">${label}</button>
-                    </td>`;
+                    return `<td class="px-1 py-2.5 text-center"><button onclick="toggleDueCell('${m.id}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold transition-transform active:scale-90 ${cls}">${label}</button></td>`;
                 }).join('');
 
                 return `
@@ -1093,19 +1102,15 @@ async function toggleDueCell(memberId, monthIdx) {
                         <td class="px-4 py-2.5 text-right font-bold text-xs whitespace-nowrap ${unpaidCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
                             ${unpaidCount > 0 ? formatCurrency(unpaidCount * MONTHLY_DUE_AMOUNT) : 'Borç Yok'}
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
             }).join('');
         }
 
         function setTxBookFilter(book) {
             currentTxBookFilter = book;
             document.querySelectorAll('.tx-book-btn').forEach(btn => {
-                if (btn.dataset.book === book) {
-                    btn.className = 'tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
-                } else {
-                    btn.className = 'tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
-                }
+                if (btn.dataset.book === book) btn.className = 'tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+                else btn.className = 'tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
             });
             renderTransactions();
         }
@@ -1120,12 +1125,13 @@ async function toggleDueCell(memberId, monthIdx) {
 
             const tbody = document.getElementById('transactionsTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Seçili filtrelere uygun işlem bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="px-5 py-8 text-center text-xs text-slate-400">Seçili filtrelere uygun işlem bulunamadı.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(t => `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <td class="px-4 py-3.5"><input type="checkbox" ${selectedTxIds.has(String(t.id)) ? 'checked' : ''} onchange="toggleRowSelection('tx', '${t.id}', this.checked)" class="rounded border-slate-300"></td>
                     <td class="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDateTR(t.date)}</td>
                     <td class="px-5 py-3.5 font-medium text-slate-900 dark:text-white">${t.desc}</td>
                     <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">${t.category}</td>
@@ -1171,7 +1177,7 @@ async function toggleDueCell(memberId, monthIdx) {
         }
 
         // ============================================================
-        // 6. MODALS, EDIT & DELETE HANDLERS (Sheet Entegre)
+        // 7. MODALS, EDIT & DELETE HANDLERS
         // ============================================================
         function openMemberModal() {
             document.getElementById('memberModal').classList.remove('hidden');
@@ -1195,21 +1201,22 @@ async function toggleDueCell(memberId, monthIdx) {
             openMemberModal();
         }
         async function deleteMember(id, name) {
-    if (!confirm(`"${name}" adlı üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
-    try {
-        const res = await postToSheet('DELETE_MEMBER', { id });
-        if (res && res.success) {
-            state.members = state.members.filter(x => String(x.id) !== String(id));
-            renderAll();
-            showToast('Üye Google Sheets üzerinden kalıcı olarak silindi.');
-        } else {
-            showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
+            if (!confirm(`"${name}" adlı üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+            try {
+                const res = await postToSheet('DELETE_MEMBER', { id });
+                if (res && res.success) {
+                    state.members = state.members.filter(x => String(x.id) !== String(id));
+                    selectedMemberIds.delete(String(id));
+                    renderAll();
+                    showToast('Üye Google Sheets üzerinden kalıcı olarak silindi.');
+                } else {
+                    showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
+            }
         }
-    } catch (err) {
-        console.error(err);
-        showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
-    }
-}
         async function handleAddMember(e) {
             e.preventDefault();
             const name = document.getElementById('newMemberName').value.trim();
@@ -1221,25 +1228,12 @@ async function toggleDueCell(memberId, monthIdx) {
 
             try {
                 if (editingMemberId !== null) {
-                    await postToSheet('UPDATE_MEMBER', {
-                        id: editingMemberId,
-                        full_name: name,
-                        member_type: sheetType,
-                        board_role: role,
-                        app_status: app,
-                        status: status === 'Aktif' ? 'AKTIF' : 'PASIF'
-                    });
+                    await postToSheet('UPDATE_MEMBER', { id: editingMemberId, full_name: name, member_type: sheetType, board_role: role, app_status: app, status: status === 'Aktif' ? 'AKTIF' : 'PASIF' });
                     const idx = state.members.findIndex(x => String(x.id) === String(editingMemberId));
                     if (idx !== -1) state.members[idx] = { id: editingMemberId, name, type, role, app, status };
                     showToast(`${name} bilgileri güncellendi.`);
                 } else {
-                    const res = await postToSheet('ADD_MEMBER', {
-                        full_name: name,
-                        member_type: sheetType,
-                        board_role: role,
-                        app_status: app,
-                        join_date: new Date().toISOString().split('T')[0]
-                    });
+                    const res = await postToSheet('ADD_MEMBER', { full_name: name, member_type: sheetType, board_role: role, app_status: app, join_date: new Date().toISOString().split('T')[0] });
                     const id = res.id || Date.now();
                     state.members.push({ id, name, type, role, app, status });
                     state.dues[2025][id] = Array(12).fill('E');
@@ -1279,22 +1273,23 @@ async function toggleDueCell(memberId, monthIdx) {
             document.getElementById('transactionModal').classList.remove('hidden');
             document.getElementById('transactionModal').classList.add('flex');
         }
-async function deleteTransaction(id) {
-    if (!confirm('Bu gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
-    try {
-        const res = await postToSheet('DELETE_TRANSACTION', { id });
-        if (res && res.success) {
-            state.transactions = state.transactions.filter(x => String(x.id) !== String(id));
-            renderAll();
-            showToast('İşlem Google Sheets üzerinden kalıcı olarak silindi.');
-        } else {
-            showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
+        async function deleteTransaction(id) {
+            if (!confirm('Bu gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
+            try {
+                const res = await postToSheet('DELETE_TRANSACTION', { id });
+                if (res && res.success) {
+                    state.transactions = state.transactions.filter(x => String(x.id) !== String(id));
+                    selectedTxIds.delete(String(id));
+                    renderAll();
+                    showToast('İşlem Google Sheets üzerinden kalıcı olarak silindi.');
+                } else {
+                    showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
+            }
         }
-    } catch (err) {
-        console.error(err);
-        showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
-    }
-}
         async function handleAddTransaction(e) {
             e.preventDefault();
             const desc = document.getElementById('newTxDesc').value.trim();
@@ -1308,29 +1303,12 @@ async function deleteTransaction(id) {
 
             try {
                 if (editingTxId !== null) {
-                    await postToSheet('UPDATE_TRANSACTION', {
-                        id: editingTxId,
-                        tx_date: date,
-                        book_type: sheetBook,
-                        tx_type: sheetType,
-                        category: category,
-                        amount: amount,
-                        description: desc
-                    });
+                    await postToSheet('UPDATE_TRANSACTION', { id: editingTxId, tx_date: date, book_type: sheetBook, tx_type: sheetType, category, amount, description: desc });
                     const idx = state.transactions.findIndex(x => String(x.id) === String(editingTxId));
                     if (idx !== -1) state.transactions[idx] = { id: editingTxId, date, desc, category, book, type, amount };
                     showToast('İşlem güncellendi.');
                 } else {
-                    const res = await postToSheet('ADD_TRANSACTION', {
-                        tx_date: date,
-                        book_type: sheetBook,
-                        tx_type: sheetType,
-                        category: category,
-                        amount: amount,
-                        description: desc,
-                        sender_name: '',
-                        event_name: category === 'Motofest' ? 'MOTOFEST 2025' : ''
-                    });
+                    const res = await postToSheet('ADD_TRANSACTION', { tx_date: date, book_type: sheetBook, tx_type: sheetType, category, amount, description: desc, sender_name: '', event_name: category === 'Motofest' ? 'MOTOFEST 2025' : '' });
                     state.transactions.unshift({ id: res.id || Date.now(), date, desc, category, book, type, amount });
                     showToast('Yeni işlem Google Sheets\'e kaydedildi.');
                 }
@@ -1342,7 +1320,6 @@ async function deleteTransaction(id) {
             }
         }
 
-        // Initial Load
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             renderAll();
