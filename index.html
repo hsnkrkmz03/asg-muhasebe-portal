@@ -1195,17 +1195,21 @@ async function toggleDueCell(memberId, monthIdx) {
             openMemberModal();
         }
         async function deleteMember(id, name) {
-            if (!confirm(`"${name}" adlı üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
-            try {
-                await postToSheet('DELETE_MEMBER', { id });
-                state.members = state.members.filter(x => String(x.id) !== String(id));
-                renderAll();
-                showToast('Üye Google Sheets üzerinden silindi.');
-            } catch (err) {
-                console.error(err);
-                showToast('Üye silinirken hata oluştu.', 'error');
-            }
+    if (!confirm(`"${name}" adlı üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+    try {
+        const res = await postToSheet('DELETE_MEMBER', { id });
+        if (res && res.success) {
+            state.members = state.members.filter(x => String(x.id) !== String(id));
+            renderAll();
+            showToast('Üye Google Sheets üzerinden kalıcı olarak silindi.');
+        } else {
+            showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
         }
+    } catch (err) {
+        console.error(err);
+        showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
+    }
+}
         async function handleAddMember(e) {
             e.preventDefault();
             const name = document.getElementById('newMemberName').value.trim();
@@ -1275,18 +1279,22 @@ async function toggleDueCell(memberId, monthIdx) {
             document.getElementById('transactionModal').classList.remove('hidden');
             document.getElementById('transactionModal').classList.add('flex');
         }
-        async function deleteTransaction(id) {
-            if (!confirm('Bu gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
-            try {
-                await postToSheet('DELETE_TRANSACTION', { id });
-                state.transactions = state.transactions.filter(x => String(x.id) !== String(id));
-                renderAll();
-                showToast('İşlem Google Sheets üzerinden silindi.');
-            } catch (err) {
-                console.error(err);
-                showToast('İşlem silinirken hata oluştu.', 'error');
-            }
+async function deleteTransaction(id) {
+    if (!confirm('Bu gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
+    try {
+        const res = await postToSheet('DELETE_TRANSACTION', { id });
+        if (res && res.success) {
+            state.transactions = state.transactions.filter(x => String(x.id) !== String(id));
+            renderAll();
+            showToast('İşlem Google Sheets üzerinden kalıcı olarak silindi.');
+        } else {
+            showToast('Silinemedi: ' + (res?.error || 'Kayıt Sheet\'te bulunamadı'), 'error');
         }
+    } catch (err) {
+        console.error(err);
+        showToast('Bağlantı hatası nedeniyle silinemedi.', 'error');
+    }
+}
         async function handleAddTransaction(e) {
             e.preventDefault();
             const desc = document.getElementById('newTxDesc').value.trim();
