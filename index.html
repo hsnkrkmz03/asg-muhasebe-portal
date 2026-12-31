@@ -1016,15 +1016,32 @@
             renderDuesMatrix();
         }
 
-        async function toggleDueCell(memberId, monthIdx) {
+async function toggleDueCell(memberId, monthIdx) {
             const arr = state.dues[currentDuesYear][memberId];
             if (!arr) return;
             const cur = arr[monthIdx];
-            if (cur === 'E') {
-                showToast('Muaf/Yeni üye dönemi değiştirilemez.', 'error');
-                return;
+
+            // 3'lü döngü: U (Ödenmedi) -> P (Ödendi) -> E (Muaf) -> U (Ödenmedi)
+            let nextCode = 'P';
+            let sheetStatus = 'ODENDI';
+            let msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.';
+            let amount = MONTHLY_DUE_AMOUNT;
+
+            if (cur === 'U') {
+                nextCode = 'P';
+                sheetStatus = 'ODENDI';
+                msg = 'Aidat ödendi olarak Sheet\'e kaydedildi.';
+            } else if (cur === 'P') {
+                nextCode = 'E';
+                sheetStatus = 'MUAF';
+                amount = 0;
+                msg = 'Aidat muaf olarak işaretlendi.';
+            } else {
+                nextCode = 'U';
+                sheetStatus = 'ODENMEDI';
+                msg = 'Aidat ödenmedi olarak güncellendi.';
             }
-            const nextCode = cur === 'P' ? 'U' : 'P';
+
             arr[monthIdx] = nextCode;
             renderDuesMatrix();
             renderDashboard();
@@ -1034,10 +1051,10 @@
                     member_id: memberId,
                     year: currentDuesYear,
                     month: monthIdx + 1,
-                    status: nextCode === 'P' ? 'ODENDI' : 'ODENMEDI',
-                    amount: MONTHLY_DUE_AMOUNT
+                    status: sheetStatus,
+                    amount: amount
                 });
-                showToast(nextCode === 'P' ? 'Aidat ödendi olarak Sheet\'e kaydedildi.' : 'Aidat ödenmedi olarak güncellendi.');
+                showToast(msg);
             } catch (err) {
                 console.error(err);
                 showToast('Sheet güncellenirken hata oluştu.', 'error');
