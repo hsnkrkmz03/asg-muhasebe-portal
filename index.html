@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr" class="light">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ASG Muhasebe ve Dernek Yönetim Portalı</title>
@@ -625,14 +626,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKow
                 const data = await res.json();
 
                 // 1) Üyeleri dönüştür
-                state.members = (data.uyeler || []).map(u => ({
-                    id: u.id,
-                    name: u.full_name || '',
-                    type: u.member_type === 'RESMI' ? 'Resmi' : (u.member_type === 'AIDATSIZ' ? 'Aidatsız' : 'Duyuru'),
-                    role: u.board_role || 'Üye',
-                    app: u.app_status === 'VAR' || u.app_status === true,
-                    status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
-                }));
+state.members = (data.uyeler || []).map(u => ({
+    id: u.id,
+    name: String(u.full_name ?? '').trim(),
+    type: u.member_type === 'RESMI' ? 'Resmi' : (u.member_type === 'AIDATSIZ' ? 'Aidatsız' : 'Duyuru'),
+    role: String(u.board_role ?? 'Üye').trim(),
+    app: u.app_status === 'VAR' || u.app_status === true,
+    status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
+})).filter(m => m.name !== ''); // İsmi tamamen boş satırları atla
 
                 // 2) Aidatları matrise dönüştür
                 state.dues = { 2025: {}, 2026: {} };
@@ -940,12 +941,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKow
             const tFilter = document.getElementById('memberTypeFilter').value;
             const sFilter = document.getElementById('memberStatusFilter').value;
 
-            const filtered = state.members.filter(m => {
-                const matchQ = m.name.toLowerCase().includes(q) || m.role.toLowerCase().includes(q);
-                const matchT = tFilter === 'ALL' || m.type === tFilter;
-                const matchS = sFilter === 'ALL' || m.status === sFilter;
-                return matchQ && matchT && matchS;
-            });
+const filtered = state.members.filter(m => {
+    const memberName = String(m.name ?? '').toLowerCase();
+    const memberRole = String(m.role ?? '').toLowerCase();
+    const matchQ = memberName.includes(q) || memberRole.includes(q);
+    const matchT = tFilter === 'ALL' || m.type === tFilter;
+    const matchS = sFilter === 'ALL' || m.status === sFilter;
+    return matchQ && matchT && matchS;
+});
 
             const tbody = document.getElementById('membersTableBody');
             if (filtered.length === 0) {
