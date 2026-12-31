@@ -593,17 +593,24 @@
     <!-- Toast Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
 
-    <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKowxUHr9uaxQlMMCEzQVkd27r91aoZdu9ALay1I8_uSlKBn/exec";
+
+<script>
+        // ============================================================
+        // 0. GOOGLE SHEETS API BAĞLANTISI
+        // ============================================================
+        const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKowxUHr9uaxQlMMCEzQVkd27r91aoZdu9ALay1I8_uSlKBn/exec";
 
         // ============================================================
-        // 1. APPLICATION STATE (Örnek veriler temizlendi - Canlı Veri)
+        // 1. APPLICATION STATE
         // ============================================================
         const MONTHLY_DUE_AMOUNT = 250;
         let currentTab = 'dashboard';
         let currentDuesYear = 2026;
         let currentTxBookFilter = 'ALL';
         let budgetChartInstance = null;
+
+        let editingMemberId = null;
+        let editingTxId = null;
 
         const state = {
             members: [],
@@ -625,15 +632,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKow
                 const res = await fetch(API_URL);
                 const data = await res.json();
 
-                // 1) Üyeleri dönüştür
-state.members = (data.uyeler || []).map(u => ({
-    id: u.id,
-    name: String(u.full_name ?? '').trim(),
-    type: u.member_type === 'RESMI' ? 'Resmi' : (u.member_type === 'AIDATSIZ' ? 'Aidatsız' : 'Duyuru'),
-    role: String(u.board_role ?? 'Üye').trim(),
-    app: u.app_status === 'VAR' || u.app_status === true,
-    status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
-})).filter(m => m.name !== ''); // İsmi tamamen boş satırları atla
+                // 1) Üyeleri güvenli şekilde dönüştür
+                state.members = (data.uyeler || []).map(u => ({
+                    id: u.id,
+                    name: String(u.full_name ?? '').trim(),
+                    type: u.member_type === 'RESMI' ? 'Resmi' : (u.member_type === 'AIDATSIZ' ? 'Aidatsız' : 'Duyuru'),
+                    role: String(u.board_role ?? 'Üye').trim() || 'Üye',
+                    app: u.app_status === 'VAR' || u.app_status === true,
+                    status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
+                })).filter(m => m.name !== '');
 
                 // 2) Aidatları matrise dönüştür
                 state.dues = { 2025: {}, 2026: {} };
@@ -652,27 +659,27 @@ state.members = (data.uyeler || []).map(u => ({
                 // 3) İşlemleri (Gelir/Gider) dönüştür
                 state.transactions = (data.islemler || []).map(t => ({
                     id: t.id,
-                    date: String(t.tx_date || '').split('T')[0],
-                    desc: t.description || '',
-                    category: t.category || 'Genel',
+                    date: String(t.tx_date ?? '').split('T')[0],
+                    desc: String(t.description ?? '').trim(),
+                    category: String(t.category ?? 'Genel').trim() || 'Genel',
                     book: t.book_type === 'RESMI' ? 'Resmi' : 'Gayriresmi',
                     type: t.tx_type === 'GELIR' ? 'Gelir' : 'Gider',
                     amount: Number(t.amount) || 0
-                })).sort((a, b) => new Date(b.date) - new Date(a.date));
+                })).filter(t => t.desc !== '').sort((a, b) => new Date(b.date) - new Date(a.date));
 
                 // 4) Motofest Nöbetlerini dönüştür
                 const shiftMap = {};
                 (data.nobetler || []).forEach(n => {
-                    const d = String(n.shift_date || '');
+                    const d = String(n.shift_date ?? '').trim();
+                    if (!d) return;
                     if (!shiftMap[d]) shiftMap[d] = { date: d, morning: '-', ten: '-', fourteen: '-' };
-                    const slot = String(n.shift_slot || '').toUpperCase();
+                    const slot = String(n.shift_slot ?? '').toUpperCase();
                     if (slot.includes('SABAH')) shiftMap[d].morning = n.member_name || '-';
-                    else if (slot.includes('10')) shiftMap[d].ten = n.member_name || '-';
-                    else if (slot.includes('14')) shiftMap[d].fourteen = n.member_name || '-';
+                    else if (slot.includes('10') || slot.includes('ÖĞLEN')) shiftMap[d].ten = n.member_name || '-';
+                    else if (slot.includes('14') || slot.includes('AKŞAM')) shiftMap[d].fourteen = n.member_name || '-';
                 });
                 state.motofestShifts = Object.values(shiftMap);
 
-                // Tüm ekranları güncelle
                 renderAll();
                 showToast('Veriler Google Sheets üzerinden yüklendi.');
             } catch (err) {
@@ -689,7 +696,6 @@ state.members = (data.uyeler || []).map(u => ({
             renderEvents();
         }
 
-        // Google Sheets'e POST isteği gönderme yardımcı fonksiyonu
         async function postToSheet(action, data) {
             const res = await fetch(API_URL, {
                 method: "POST",
@@ -728,16 +734,13 @@ state.members = (data.uyeler || []).map(u => ({
         }
 
         function toggleTheme() {
-            const html = document.documentElement;
-            html.classList.toggle('dark');
+            document.documentElement.classList.toggle('dark');
             renderBudgetChart();
         }
 
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const backdrop = document.getElementById('sidebarBackdrop');
-            sidebar.classList.toggle('-translate-x-full');
-            backdrop.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden');
         }
 
         // ============================================================
@@ -937,30 +940,33 @@ state.members = (data.uyeler || []).map(u => ({
         }
 
         function renderMembers() {
-            const q = document.getElementById('memberSearch').value.toLowerCase();
+            const q = String(document.getElementById('memberSearch').value ?? '').toLowerCase();
             const tFilter = document.getElementById('memberTypeFilter').value;
             const sFilter = document.getElementById('memberStatusFilter').value;
 
-const filtered = state.members.filter(m => {
-    const memberName = String(m.name ?? '').toLowerCase();
-    const memberRole = String(m.role ?? '').toLowerCase();
-    const matchQ = memberName.includes(q) || memberRole.includes(q);
-    const matchT = tFilter === 'ALL' || m.type === tFilter;
-    const matchS = sFilter === 'ALL' || m.status === sFilter;
-    return matchQ && matchT && matchS;
-});
+            const filtered = state.members.filter(m => {
+                const memberName = String(m.name ?? '').toLowerCase();
+                const memberRole = String(m.role ?? '').toLowerCase();
+                const matchQ = memberName.includes(q) || memberRole.includes(q);
+                const matchT = tFilter === 'ALL' || m.type === tFilter;
+                const matchS = sFilter === 'ALL' || m.status === sFilter;
+                return matchQ && matchT && matchS;
+            });
 
             const tbody = document.getElementById('membersTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map(m => `
+            tbody.innerHTML = filtered.map(m => {
+                const safeName = String(m.name ?? '').replace(/'/g, "\\'");
+                const initials = String(m.name ?? '').split(' ').filter(Boolean).map(w => w[0]).slice(0,2).join('');
+                return `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">
-                            ${m.name.split(' ').map(w => w[0]).slice(0,2).join('')}
+                            ${initials || '?'}
                         </div>
                         <span>${m.name}</span>
                     </td>
@@ -983,8 +989,16 @@ const filtered = state.members.filter(m => {
                             <span class="w-1.5 h-1.5 rounded-full ${m.status === 'Aktif' ? 'bg-emerald-500' : 'bg-rose-500'}"></span> ${m.status}
                         </span>
                     </td>
-                </tr>
-            `).join('');
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openEditMemberModal('${m.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors" title="Düzenle">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteMember('${m.id}', '${safeName}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors ml-1" title="Sil">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
             lucide.createIcons();
         }
 
@@ -1051,7 +1065,7 @@ const filtered = state.members.filter(m => {
                     if (st === 'P') { cls = 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm'; label = '✓'; }
                     if (st === 'U') { cls = 'bg-rose-500 hover:bg-rose-600 text-white shadow-sm'; label = '✗'; }
                     return `<td class="px-1 py-2.5 text-center">
-                        <button onclick="toggleDueCell(${m.id}, ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold transition-transform active:scale-90 ${cls}">${label}</button>
+                        <button onclick="toggleDueCell('${m.id}', ${idx})" class="w-8 h-8 rounded-lg text-xs font-bold transition-transform active:scale-90 ${cls}">${label}</button>
                     </td>`;
                 }).join('');
 
@@ -1089,7 +1103,7 @@ const filtered = state.members.filter(m => {
 
             const tbody = document.getElementById('transactionsTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-slate-400">Seçili filtrelere uygun işlem bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Seçili filtrelere uygun işlem bulunamadı.</td></tr>`;
                 return;
             }
 
@@ -1105,8 +1119,17 @@ const filtered = state.members.filter(m => {
                         <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'Gelir' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'}">${t.type}</span>
                     </td>
                     <td class="px-5 py-3.5 text-right font-bold whitespace-nowrap ${t.type === 'Gelir' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${t.type === 'Gelir' ? '+' : '-'}${formatCurrency(t.amount)}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openEditTransactionModal('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors" title="Düzenle">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors ml-1" title="Sil">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
                 </tr>
             `).join('');
+            lucide.createIcons();
         }
 
         function renderEvents() {
@@ -1131,16 +1154,40 @@ const filtered = state.members.filter(m => {
         }
 
         // ============================================================
-        // 6. MODALS & FORM HANDLERS (Sheet Entegre)
+        // 6. MODALS, EDIT & DELETE HANDLERS (Sheet Entegre)
         // ============================================================
         function openMemberModal() {
             document.getElementById('memberModal').classList.remove('hidden');
             document.getElementById('memberModal').classList.add('flex');
         }
         function closeMemberModal() {
+            editingMemberId = null;
             document.getElementById('memberModal').classList.add('hidden');
             document.getElementById('memberModal').classList.remove('flex');
             document.getElementById('memberForm').reset();
+        }
+        function openEditMemberModal(id) {
+            const m = state.members.find(x => String(x.id) === String(id));
+            if (!m) return;
+            editingMemberId = m.id;
+            document.getElementById('newMemberName').value = m.name;
+            document.getElementById('newMemberType').value = m.type;
+            document.getElementById('newMemberStatus').value = m.status;
+            document.getElementById('newMemberRole').value = m.role === 'Üye' ? '' : m.role;
+            document.getElementById('newMemberApp').checked = m.app;
+            openMemberModal();
+        }
+        async function deleteMember(id, name) {
+            if (!confirm(`"${name}" adlı üyeyi kalıcı olarak silmek istediğinize emin misiniz?`)) return;
+            try {
+                await postToSheet('DELETE_MEMBER', { id });
+                state.members = state.members.filter(x => String(x.id) !== String(id));
+                renderAll();
+                showToast('Üye Google Sheets üzerinden silindi.');
+            } catch (err) {
+                console.error(err);
+                showToast('Üye silinirken hata oluştu.', 'error');
+            }
         }
         async function handleAddMember(e) {
             e.preventDefault();
@@ -1149,23 +1196,37 @@ const filtered = state.members.filter(m => {
             const status = document.getElementById('newMemberStatus').value;
             const role = document.getElementById('newMemberRole').value.trim() || 'Üye';
             const app = document.getElementById('newMemberApp').checked;
+            const sheetType = type === 'Resmi' ? 'RESMI' : (type === 'Aidatsız' ? 'AIDATSIZ' : 'DUYURU');
 
             try {
-                const res = await postToSheet('ADD_MEMBER', {
-                    full_name: name,
-                    member_type: type === 'Resmi' ? 'RESMI' : (type === 'Aidatsız' ? 'AIDATSIZ' : 'DUYURU'),
-                    board_role: role,
-                    app_status: app,
-                    join_date: new Date().toISOString().split('T')[0]
-                });
-                const id = res.id || Date.now();
-                state.members.push({ id, name, type, role, app, status });
-                state.dues[2025][id] = Array(12).fill('E');
-                state.dues[2026][id] = type === 'Aidatsız' ? Array(12).fill('E') : Array(12).fill('U');
-
+                if (editingMemberId !== null) {
+                    await postToSheet('UPDATE_MEMBER', {
+                        id: editingMemberId,
+                        full_name: name,
+                        member_type: sheetType,
+                        board_role: role,
+                        app_status: app,
+                        status: status === 'Aktif' ? 'AKTIF' : 'PASIF'
+                    });
+                    const idx = state.members.findIndex(x => String(x.id) === String(editingMemberId));
+                    if (idx !== -1) state.members[idx] = { id: editingMemberId, name, type, role, app, status };
+                    showToast(`${name} bilgileri güncellendi.`);
+                } else {
+                    const res = await postToSheet('ADD_MEMBER', {
+                        full_name: name,
+                        member_type: sheetType,
+                        board_role: role,
+                        app_status: app,
+                        join_date: new Date().toISOString().split('T')[0]
+                    });
+                    const id = res.id || Date.now();
+                    state.members.push({ id, name, type, role, app, status });
+                    state.dues[2025][id] = Array(12).fill('E');
+                    state.dues[2026][id] = type === 'Aidatsız' ? Array(12).fill('E') : Array(12).fill('U');
+                    showToast(`${name} Google Sheets'e kaydedildi.`);
+                }
                 closeMemberModal();
                 renderAll();
-                showToast(`${name} Google Sheets'e kaydedildi.`);
             } catch (err) {
                 console.error(err);
                 showToast('Üye kaydedilirken hata oluştu.', 'error');
@@ -1173,14 +1234,41 @@ const filtered = state.members.filter(m => {
         }
 
         function openTransactionModal() {
+            editingTxId = null;
             document.getElementById('newTxDate').value = new Date().toISOString().split('T')[0];
             document.getElementById('transactionModal').classList.remove('hidden');
             document.getElementById('transactionModal').classList.add('flex');
         }
         function closeTransactionModal() {
+            editingTxId = null;
             document.getElementById('transactionModal').classList.add('hidden');
             document.getElementById('transactionModal').classList.remove('flex');
             document.getElementById('transactionForm').reset();
+        }
+        function openEditTransactionModal(id) {
+            const t = state.transactions.find(x => String(x.id) === String(id));
+            if (!t) return;
+            editingTxId = t.id;
+            document.getElementById('newTxDesc').value = t.desc;
+            document.getElementById('newTxBook').value = t.book;
+            document.getElementById('newTxType').value = t.type;
+            document.getElementById('newTxAmount').value = t.amount;
+            document.getElementById('newTxDate').value = t.date;
+            document.getElementById('newTxCategory').value = t.category;
+            document.getElementById('transactionModal').classList.remove('hidden');
+            document.getElementById('transactionModal').classList.add('flex');
+        }
+        async function deleteTransaction(id) {
+            if (!confirm('Bu gelir/gider kaydını kalıcı olarak silmek istediğinize emin misiniz?')) return;
+            try {
+                await postToSheet('DELETE_TRANSACTION', { id });
+                state.transactions = state.transactions.filter(x => String(x.id) !== String(id));
+                renderAll();
+                showToast('İşlem Google Sheets üzerinden silindi.');
+            } catch (err) {
+                console.error(err);
+                showToast('İşlem silinirken hata oluştu.', 'error');
+            }
         }
         async function handleAddTransaction(e) {
             e.preventDefault();
@@ -1190,22 +1278,39 @@ const filtered = state.members.filter(m => {
             const amount = parseFloat(document.getElementById('newTxAmount').value);
             const date = document.getElementById('newTxDate').value;
             const category = document.getElementById('newTxCategory').value;
+            const sheetBook = book === 'Resmi' ? 'RESMI' : 'GAYRIRESMI';
+            const sheetType = type === 'Gelir' ? 'GELIR' : 'GIDER';
 
             try {
-                const res = await postToSheet('ADD_TRANSACTION', {
-                    tx_date: date,
-                    book_type: book === 'Resmi' ? 'RESMI' : 'GAYRIRESMI',
-                    tx_type: type === 'Gelir' ? 'GELIR' : 'GIDER',
-                    category: category,
-                    amount: amount,
-                    description: desc,
-                    sender_name: '',
-                    event_name: category === 'Motofest' ? 'MOTOFEST 2025' : ''
-                });
-                state.transactions.unshift({ id: res.id || Date.now(), date, desc, category, book, type, amount });
+                if (editingTxId !== null) {
+                    await postToSheet('UPDATE_TRANSACTION', {
+                        id: editingTxId,
+                        tx_date: date,
+                        book_type: sheetBook,
+                        tx_type: sheetType,
+                        category: category,
+                        amount: amount,
+                        description: desc
+                    });
+                    const idx = state.transactions.findIndex(x => String(x.id) === String(editingTxId));
+                    if (idx !== -1) state.transactions[idx] = { id: editingTxId, date, desc, category, book, type, amount };
+                    showToast('İşlem güncellendi.');
+                } else {
+                    const res = await postToSheet('ADD_TRANSACTION', {
+                        tx_date: date,
+                        book_type: sheetBook,
+                        tx_type: sheetType,
+                        category: category,
+                        amount: amount,
+                        description: desc,
+                        sender_name: '',
+                        event_name: category === 'Motofest' ? 'MOTOFEST 2025' : ''
+                    });
+                    state.transactions.unshift({ id: res.id || Date.now(), date, desc, category, book, type, amount });
+                    showToast('Yeni işlem Google Sheets\'e kaydedildi.');
+                }
                 closeTransactionModal();
                 renderAll();
-                showToast('Yeni işlem Google Sheets\'e kaydedildi.');
             } catch (err) {
                 console.error(err);
                 showToast('İşlem kaydedilirken hata oluştu.', 'error');
