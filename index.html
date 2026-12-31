@@ -595,27 +595,8 @@
     <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKowxUHr9uaxQlMMCEzQVkd27r91aoZdu9ALay1I8_uSlKBn/exec";
 
-// Sayfa açıldığında Google Sheets'ten verileri çek
-async function verileriYukle() {
-  const res = await fetch(API_URL);
-  const data = await res.json();
-  console.log("Sheet'ten gelen veriler:", data);
-  // Burada gelen uyeler, aidatlar, islemler dizileri mevcut arayüze basılır
-}
-
-// Yeni işlem (Gelir/Gider) eklemek için örnek fonksiyon
-async function islemKaydet(yeniIslem) {
-  await fetch(API_URL, {
-    method: "POST",
-    body: JSON.stringify({
-      action: "ADD_TRANSACTION",
-      data: yeniIslem
-    })
-  });
-  await verileriYukle(); // Tabloyu güncelle
-}
         // ============================================================
-        // 1. APPLICATION STATE (Mock Data inspired by ASG Excel)
+        // 1. APPLICATION STATE (Örnek veriler temizlendi - Canlı Veri)
         // ============================================================
         const MONTHLY_DUE_AMOUNT = 250;
         let currentTab = 'dashboard';
@@ -624,55 +605,97 @@ async function islemKaydet(yeniIslem) {
         let budgetChartInstance = null;
 
         const state = {
-            members: [
-                { id: 1, name: 'Ali Fikret Aydın', type: 'Resmi', role: 'Üye', app: false, status: 'Aktif' },
-                { id: 2, name: 'Arif Gözelel', type: 'Resmi', role: 'Denet Kur Asil Üye', app: true, status: 'Aktif' },
-                { id: 3, name: 'Arif Öztürk', type: 'Resmi', role: 'Üye', app: true, status: 'Aktif' },
-                { id: 4, name: 'Batuhan Sarıpınar', type: 'Aidatsız', role: 'Aidatsız + Dernekte', app: true, status: 'Aktif' },
-                { id: 5, name: 'Cevat Çiçek', type: 'Resmi', role: 'Denet Kur Ydk Üye', app: true, status: 'Aktif' },
-                { id: 6, name: 'Enes Gürel', type: 'Resmi', role: 'YK Yedek Üye', app: true, status: 'Aktif' },
-                { id: 7, name: 'Ersin Ertürk', type: 'Resmi', role: 'Üye', app: true, status: 'Aktif' },
-                { id: 8, name: 'İbrahim Efe', type: 'Resmi', role: 'Üye', app: true, status: 'Aktif' }
-            ],
-            // Status codes: 'P' = Paid (Ödendi), 'U' = Unpaid (Ödenmedi), 'E' = Exempt/New (Muaf/Yeni)
+            members: [],
             dues: {
-                2025: {
-                    1: ['E','E','E','E','E','E','E','P','P','P','P','U'],
-                    2: ['E','E','E','E','E','E','E','P','P','P','P','P'],
-                    3: ['E','E','E','E','E','E','E','P','P','P','U','U'],
-                    4: ['E','E','E','E','E','E','E','E','E','E','E','E'],
-                    5: ['E','E','E','E','E','E','E','P','P','P','P','P'],
-                    6: ['E','E','E','E','E','E','E','P','P','U','U','U'],
-                    7: ['E','E','E','E','E','E','E','P','P','P','P','P'],
-                    8: ['E','E','E','E','E','E','E','P','P','P','P','P']
-                },
-                2026: {
-                    1: ['U','U','U','U','U','U','U','U','U','U','U','U'],
-                    2: ['P','P','P','U','U','U','U','U','U','U','U','U'],
-                    3: ['P','U','U','U','U','U','U','U','U','U','U','U'],
-                    4: ['E','E','E','E','E','E','E','E','E','E','E','E'],
-                    5: ['P','P','U','U','U','U','U','U','U','U','U','U'],
-                    6: ['P','P','P','P','U','U','U','U','U','U','U','U'],
-                    7: ['P','P','U','U','U','U','U','U','U','U','U','U'],
-                    8: ['P','P','U','U','U','U','U','U','U','U','U','U']
-                }
+                2025: {},
+                2026: {}
             },
-            transactions: [
-                { id: 1, date: '2026-01-10', desc: 'Ersin - Ocak Aidat', category: 'Aidat', book: 'Resmi', type: 'Gelir', amount: 250 },
-                { id: 2, date: '2025-12-17', desc: '2025 Aidat Toplu', category: 'Aidat', book: 'Resmi', type: 'Gelir', amount: 18500 },
-                { id: 3, date: '2025-09-01', desc: 'Motofest 2025 İçin Toplanan', category: 'Motofest', book: 'Gayriresmi', type: 'Gelir', amount: 35000 },
-                { id: 4, date: '2025-09-02', desc: 'Broşür - Motofest', category: 'Motofest', book: 'Gayriresmi', type: 'Gider', amount: 6000 },
-                { id: 5, date: '2025-09-02', desc: 'Süleyman Motofest Elektrik Malzemesi', category: 'Motofest', book: 'Gayriresmi', type: 'Gider', amount: 3600 },
-                { id: 6, date: '2025-08-25', desc: 'Abdurrahman Ekmekçi Kaşe Parası', category: 'Kırtasiye / Kaşe', book: 'Resmi', type: 'Gider', amount: 600 }
-            ],
-            motofestShifts: [
-                { date: '2 Eylül Salı', morning: 'İbrahim Efe', ten: 'Ersin Ertürk', fourteen: 'Serdar Mumyakmaz' },
-                { date: '3 Eylül Çarşamba', morning: 'Hasan Korkmaz', ten: 'Arif Gözelel', fourteen: 'Enes Gürel' },
-                { date: '4 Eylül Perşembe', morning: 'Ersin Ertürk', ten: 'İbrahim Efe', fourteen: 'Cevat Çiçek' },
-                { date: '5 Eylül Cuma', morning: 'Serdar Mumyakmaz', ten: 'Hasan Korkmaz', fourteen: 'Arif Öztürk' },
-                { date: '6 Eylül Cumartesi', morning: 'Tüm YK Üyeleri', ten: 'İbrahim Efe & Ersin', fourteen: 'Kapanış Ekibi' }
-            ]
+            transactions: [],
+            motofestShifts: []
         };
+
+        // Sayfa açıldığında tüm gerçek verileri Google Sheets'ten çek
+        async function verileriYukle() {
+            if (!API_URL || API_URL.includes("BURAYA_KENDI_LINKINIZI_YAPISTIRIN")) {
+                showToast("Lütfen kodun en üstüne Google Apps Script API linkinizi yapıştırın.", "error");
+                return;
+            }
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+
+                // 1) Üyeleri dönüştür
+                state.members = (data.uyeler || []).map(u => ({
+                    id: u.id,
+                    name: u.full_name || '',
+                    type: u.member_type === 'RESMI' ? 'Resmi' : (u.member_type === 'AIDATSIZ' ? 'Aidatsız' : 'Duyuru'),
+                    role: u.board_role || 'Üye',
+                    app: u.app_status === 'VAR' || u.app_status === true,
+                    status: u.status === 'AKTIF' ? 'Aktif' : 'Pasif'
+                }));
+
+                // 2) Aidatları matrise dönüştür
+                state.dues = { 2025: {}, 2026: {} };
+                state.members.forEach(m => {
+                    state.dues[2025][m.id] = Array(12).fill(m.type === 'Aidatsız' ? 'E' : 'U');
+                    state.dues[2026][m.id] = Array(12).fill(m.type === 'Aidatsız' ? 'E' : 'U');
+                });
+                (data.aidatlar || []).forEach(a => {
+                    const y = Number(a.year);
+                    const mIdx = Number(a.month) - 1;
+                    if (state.dues[y] && state.dues[y][a.member_id] && mIdx >= 0 && mIdx < 12) {
+                        state.dues[y][a.member_id][mIdx] = a.status === 'ODENDI' ? 'P' : (a.status === 'MUAF' ? 'E' : 'U');
+                    }
+                });
+
+                // 3) İşlemleri (Gelir/Gider) dönüştür
+                state.transactions = (data.islemler || []).map(t => ({
+                    id: t.id,
+                    date: String(t.tx_date || '').split('T')[0],
+                    desc: t.description || '',
+                    category: t.category || 'Genel',
+                    book: t.book_type === 'RESMI' ? 'Resmi' : 'Gayriresmi',
+                    type: t.tx_type === 'GELIR' ? 'Gelir' : 'Gider',
+                    amount: Number(t.amount) || 0
+                })).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                // 4) Motofest Nöbetlerini dönüştür
+                const shiftMap = {};
+                (data.nobetler || []).forEach(n => {
+                    const d = String(n.shift_date || '');
+                    if (!shiftMap[d]) shiftMap[d] = { date: d, morning: '-', ten: '-', fourteen: '-' };
+                    const slot = String(n.shift_slot || '').toUpperCase();
+                    if (slot.includes('SABAH')) shiftMap[d].morning = n.member_name || '-';
+                    else if (slot.includes('10')) shiftMap[d].ten = n.member_name || '-';
+                    else if (slot.includes('14')) shiftMap[d].fourteen = n.member_name || '-';
+                });
+                state.motofestShifts = Object.values(shiftMap);
+
+                // Tüm ekranları güncelle
+                renderAll();
+                showToast('Veriler Google Sheets üzerinden yüklendi.');
+            } catch (err) {
+                console.error("Google Sheets veri yükleme hatası:", err);
+                showToast('Veriler yüklenirken bir hata oluştu.', 'error');
+            }
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderMembers();
+            renderDuesMatrix();
+            renderTransactions();
+            renderEvents();
+        }
+
+        // Google Sheets'e POST isteği gönderme yardımcı fonksiyonu
+        async function postToSheet(action, data) {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({ action, data })
+            });
+            return res.json();
+        }
 
         // ============================================================
         // 2. HELPERS & UTILITIES
@@ -706,7 +729,7 @@ async function islemKaydet(yeniIslem) {
         function toggleTheme() {
             const html = document.documentElement;
             html.classList.toggle('dark');
-            renderBudgetChart(); // Update chart colors for theme
+            renderBudgetChart();
         }
 
         function toggleSidebar() {
@@ -743,7 +766,6 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('pageTitle').textContent = tabMeta[tab].title;
             document.getElementById('pageSubtitle').textContent = tabMeta[tab].sub;
 
-            // Close mobile sidebar after click
             if (window.innerWidth < 1024) {
                 document.getElementById('sidebar').classList.add('-translate-x-full');
                 document.getElementById('sidebarBackdrop').classList.add('hidden');
@@ -788,7 +810,7 @@ async function islemKaydet(yeniIslem) {
 
             state.members.forEach(m => {
                 if (m.status !== 'Aktif') return;
-                const arr = state.dues[year][m.id] || Array(12).fill('U');
+                const arr = (state.dues[year] && state.dues[year][m.id]) || Array(12).fill('U');
                 let mUnpaid = 0;
                 arr.forEach(s => {
                     if (s === 'P') paidCount++;
@@ -827,10 +849,9 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('kpiDuesBar').style.width = `${dStats.rate}%`;
             document.getElementById('navMemberCount').textContent = state.members.length;
 
-            // Unpaid List
             const unpaidEl = document.getElementById('dashboardUnpaidList');
             if (dStats.unpaidMembers.length === 0) {
-                unpaidEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Tüm aktif üyelerin borcu ödendi!</div>`;
+                unpaidEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Borcu olan aktif üye bulunmuyor.</div>`;
             } else {
                 unpaidEl.innerHTML = dStats.unpaidMembers.slice(0, 6).map(u => `
                     <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
@@ -843,21 +864,24 @@ async function islemKaydet(yeniIslem) {
                 `).join('');
             }
 
-            // Recent Transactions
             const recentEl = document.getElementById('dashboardRecentTx');
-            recentEl.innerHTML = state.transactions.slice(0, 5).map(t => `
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                    <td class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDateTR(t.date)}</td>
-                    <td class="px-5 py-3 font-medium text-slate-800 dark:text-slate-100">${t.desc}</td>
-                    <td class="px-5 py-3">
-                        <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.book === 'Resmi' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}">${t.book}</span>
-                    </td>
-                    <td class="px-5 py-3">
-                        <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.type === 'Gelir' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'}">${t.type}</span>
-                    </td>
-                    <td class="px-5 py-3 text-right font-bold whitespace-nowrap ${t.type === 'Gelir' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${t.type === 'Gelir' ? '+' : '-'}${formatCurrency(t.amount)}</td>
-                </tr>
-            `).join('');
+            if (state.transactions.length === 0) {
+                recentEl.innerHTML = `<tr><td colspan="5" class="px-5 py-6 text-center text-xs text-slate-400">Henüz kayıtlı işlem yok.</td></tr>`;
+            } else {
+                recentEl.innerHTML = state.transactions.slice(0, 5).map(t => `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDateTR(t.date)}</td>
+                        <td class="px-5 py-3 font-medium text-slate-800 dark:text-slate-100">${t.desc}</td>
+                        <td class="px-5 py-3">
+                            <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.book === 'Resmi' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}">${t.book}</span>
+                        </td>
+                        <td class="px-5 py-3">
+                            <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.type === 'Gelir' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'}">${t.type}</span>
+                        </td>
+                        <td class="px-5 py-3 text-right font-bold whitespace-nowrap ${t.type === 'Gelir' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${t.type === 'Gelir' ? '+' : '-'}${formatCurrency(t.amount)}</td>
+                    </tr>
+                `).join('');
+            }
 
             renderBudgetChart();
         }
@@ -925,7 +949,7 @@ async function islemKaydet(yeniIslem) {
 
             const tbody = document.getElementById('membersTableBody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-400">Arama kriterlerine uygun üye bulunamadı.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
                 return;
             }
 
@@ -975,7 +999,7 @@ async function islemKaydet(yeniIslem) {
             renderDuesMatrix();
         }
 
-        function toggleDueCell(memberId, monthIdx) {
+        async function toggleDueCell(memberId, monthIdx) {
             const arr = state.dues[currentDuesYear][memberId];
             if (!arr) return;
             const cur = arr[monthIdx];
@@ -983,10 +1007,24 @@ async function islemKaydet(yeniIslem) {
                 showToast('Muaf/Yeni üye dönemi değiştirilemez.', 'error');
                 return;
             }
-            arr[monthIdx] = cur === 'P' ? 'U' : 'P';
+            const nextCode = cur === 'P' ? 'U' : 'P';
+            arr[monthIdx] = nextCode;
             renderDuesMatrix();
-            renderDashboard(); // Keep KPIs in sync
-            showToast(arr[monthIdx] === 'P' ? 'Aidat ödendi olarak işaretlendi.' : 'Aidat ödenmedi olarak güncellendi.');
+            renderDashboard();
+
+            try {
+                await postToSheet('TOGGLE_DUE', {
+                    member_id: memberId,
+                    year: currentDuesYear,
+                    month: monthIdx + 1,
+                    status: nextCode === 'P' ? 'ODENDI' : 'ODENMEDI',
+                    amount: MONTHLY_DUE_AMOUNT
+                });
+                showToast(nextCode === 'P' ? 'Aidat ödendi olarak Sheet\'e kaydedildi.' : 'Aidat ödenmedi olarak güncellendi.');
+            } catch (err) {
+                console.error(err);
+                showToast('Sheet güncellenirken hata oluştu.', 'error');
+            }
         }
 
         function renderDuesMatrix() {
@@ -996,8 +1034,13 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('duesSummaryRate').textContent = `%${stats.rate}`;
 
             const tbody = document.getElementById('duesMatrixBody');
+            if (state.members.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="14" class="px-5 py-8 text-center text-xs text-slate-400">Üye verisi bulunamadı.</td></tr>`;
+                return;
+            }
+
             tbody.innerHTML = state.members.map(m => {
-                const arr = state.dues[currentDuesYear][m.id] || Array(12).fill('E');
+                const arr = (state.dues[currentDuesYear] && state.dues[currentDuesYear][m.id]) || Array(12).fill('E');
                 const unpaidCount = arr.filter(x => x === 'U').length;
                 const cells = arr.map((st, idx) => {
                     let cls = 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400';
@@ -1070,6 +1113,10 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('motofestNet').textContent = formatCurrency(fin.mfNet);
 
             const tbody = document.getElementById('motofestShiftsBody');
+            if (state.motofestShifts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-xs text-slate-400">Kayıtlı vardiya/nöbet bulunmuyor.</td></tr>`;
+                return;
+            }
             tbody.innerHTML = state.motofestShifts.map(s => `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">${s.date}</td>
@@ -1081,7 +1128,7 @@ async function islemKaydet(yeniIslem) {
         }
 
         // ============================================================
-        // 6. MODALS & FORM HANDLERS
+        // 6. MODALS & FORM HANDLERS (Sheet Entegre)
         // ============================================================
         function openMemberModal() {
             document.getElementById('memberModal').classList.remove('hidden');
@@ -1092,23 +1139,34 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('memberModal').classList.remove('flex');
             document.getElementById('memberForm').reset();
         }
-        function handleAddMember(e) {
+        async function handleAddMember(e) {
             e.preventDefault();
-            const id = Date.now();
             const name = document.getElementById('newMemberName').value.trim();
             const type = document.getElementById('newMemberType').value;
             const status = document.getElementById('newMemberStatus').value;
             const role = document.getElementById('newMemberRole').value.trim() || 'Üye';
             const app = document.getElementById('newMemberApp').checked;
 
-            state.members.push({ id, name, type, role, app, status });
-            state.dues[2025][id] = Array(12).fill('E');
-            state.dues[2026][id] = type === 'Aidatsız' ? Array(12).fill('E') : Array(12).fill('U');
+            try {
+                const res = await postToSheet('ADD_MEMBER', {
+                    full_name: name,
+                    member_type: type === 'Resmi' ? 'RESMI' : (type === 'Aidatsız' ? 'AIDATSIZ' : 'DUYURU'),
+                    board_role: role,
+                    app_status: app,
+                    join_date: new Date().toISOString().split('T')[0]
+                });
+                const id = res.id || Date.now();
+                state.members.push({ id, name, type, role, app, status });
+                state.dues[2025][id] = Array(12).fill('E');
+                state.dues[2026][id] = type === 'Aidatsız' ? Array(12).fill('E') : Array(12).fill('U');
 
-            closeMemberModal();
-            renderMembers();
-            renderDashboard();
-            showToast(`${name} üye listesine eklendi.`);
+                closeMemberModal();
+                renderAll();
+                showToast(`${name} Google Sheets'e kaydedildi.`);
+            } catch (err) {
+                console.error(err);
+                showToast('Üye kaydedilirken hata oluştu.', 'error');
+            }
         }
 
         function openTransactionModal() {
@@ -1121,7 +1179,7 @@ async function islemKaydet(yeniIslem) {
             document.getElementById('transactionModal').classList.remove('flex');
             document.getElementById('transactionForm').reset();
         }
-        function handleAddTransaction(e) {
+        async function handleAddTransaction(e) {
             e.preventDefault();
             const desc = document.getElementById('newTxDesc').value.trim();
             const book = document.getElementById('newTxBook').value;
@@ -1130,22 +1188,32 @@ async function islemKaydet(yeniIslem) {
             const date = document.getElementById('newTxDate').value;
             const category = document.getElementById('newTxCategory').value;
 
-            state.transactions.unshift({ id: Date.now(), date, desc, category, book, type, amount });
-            closeTransactionModal();
-            renderTransactions();
-            renderDashboard();
-            renderEvents();
-            showToast('Yeni finansal işlem başarıyla kaydedildi.');
+            try {
+                const res = await postToSheet('ADD_TRANSACTION', {
+                    tx_date: date,
+                    book_type: book === 'Resmi' ? 'RESMI' : 'GAYRIRESMI',
+                    tx_type: type === 'Gelir' ? 'GELIR' : 'GIDER',
+                    category: category,
+                    amount: amount,
+                    description: desc,
+                    sender_name: '',
+                    event_name: category === 'Motofest' ? 'MOTOFEST 2025' : ''
+                });
+                state.transactions.unshift({ id: res.id || Date.now(), date, desc, category, book, type, amount });
+                closeTransactionModal();
+                renderAll();
+                showToast('Yeni işlem Google Sheets\'e kaydedildi.');
+            } catch (err) {
+                console.error(err);
+                showToast('İşlem kaydedilirken hata oluştu.', 'error');
+            }
         }
 
         // Initial Load
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            renderDashboard();
-            renderMembers();
-            renderDuesMatrix();
-            renderTransactions();
-            renderEvents();
+            renderAll();
+            verileriYukle();
         });
     </script>
 </body>
