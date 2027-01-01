@@ -122,7 +122,7 @@
                                 <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></div>
                             </div>
                             <div id="kpiTotalBalance" class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">0 ₺</div>
-                            <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2 flex items-center gap-1 font-medium"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Resmi + Gayriresmi Toplam</p>
+                            <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2 flex items-center gap-1 font-medium"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 2025-2026 Aidat + Kasa/Banka</p>
                         </div>
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
@@ -258,10 +258,8 @@
                 <section id="view-dues" class="tab-view hidden fade-in space-y-5">
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
                         <div class="flex flex-wrap items-center gap-3">
-                            <!-- Dinamik Yıl Butonları -->
                             <div id="duesYearTabs" class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl"></div>
 
-                            <!-- Resmi / Gayriresmi Filtre -->
                             <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                                 <button onclick="setDuesTypeFilter('ALL')" data-dt="ALL" class="dues-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">Tümü</button>
                                 <button onclick="setDuesTypeFilter('Resmi')" data-dt="Resmi" class="dues-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Resmi</button>
@@ -285,7 +283,6 @@
                         </div>
                     </div>
 
-                    <!-- Dinamik Aidat KPI Kartları (Filtre ile eş zamanlı) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
                             <div>
@@ -348,6 +345,7 @@
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Filtreli Toplam Gelir</span>
                             <div id="txKpiIncome" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0 ₺</div>
+                            <div id="txKpiIncomeSub" class="text-[10px] text-slate-400 mt-1">2025-26 Aidat: 0 ₺ | Hareket: 0 ₺</div>
                         </div>
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Filtreli Toplam Gider</span>
@@ -365,6 +363,11 @@
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
                         <div class="flex flex-wrap items-center gap-2">
+                            <!-- YIL FİLTRESİ (Dinamik doldurulur) -->
+                            <select id="txYearFilter" onchange="renderTransactions()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-emerald-700 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="ALL">Tüm Yıllar</option>
+                            </select>
+
                             <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                                 <button onclick="setTxBookFilter('ALL')" data-book="ALL" class="tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">Tümü</button>
                                 <button onclick="setTxBookFilter('Resmi')" data-book="Resmi" class="tx-book-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Resmi</button>
@@ -454,7 +457,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Add / Edit Member (Üye Ayrıldı Tik & Tarihi Eklendi) -->
+    <!-- MODAL: Add / Edit Member -->
     <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -493,14 +496,13 @@
                     <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Dernek Mobil Uygulaması (App) Yüklü</span>
                 </label>
 
-                <!-- Üye Ayrıldı Alanı -->
                 <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input id="newMemberLeft" type="checkbox" onchange="toggleLeaveDateInput()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
                         <span class="text-xs font-bold text-amber-800 dark:text-amber-300">Üye Dernekten Ayrıldı</span>
                     </label>
                     <div id="leaveDateWrapper" class="hidden">
-                        <label class="block text-[11px] font-semibold text-amber-800 dark:text-amber-300 mb-1">Ayrılış Tarihi (Bu aydan itibaren aidatta "Ayrıldı" damgalanır)</label>
+                        <label class="block text-[11px] font-semibold text-amber-800 dark:text-amber-300 mb-1">Ayrılış Tarihi</label>
                         <input id="newMemberLeaveDate" type="date" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-500/40 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                     </div>
                 </div>
@@ -513,7 +515,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Add / Edit Transaction (Kasa/Banka Seçimi Eklendi) -->
+    <!-- MODAL: Add / Edit Transaction -->
     <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -577,7 +579,7 @@
         </div>
     </div>
 
-    <!-- MODAL: Aidat Ödeme Detayı (2027+ Kasa/Banka + Tarih) -->
+    <!-- MODAL: Aidat Ödeme Detayı (2027+) -->
     <div id="duePaymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -612,7 +614,7 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbypskJWAFpGcrweCUVAqKowxUHr9uaxQlMMCEzQVkd27r91aoZdu9ALay1I8_uSlKBn/exec";
         const MONTHLY_DUE_AMOUNT = 250;
         const MONTH_NAMES = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-        const SYSTEM_YEAR = new Date().getFullYear(); // Bugün: 2027
+        const SYSTEM_YEAR = new Date().getFullYear();
 
         let currentTab = 'dashboard';
         let currentDuesYear = Math.max(2025, SYSTEM_YEAR);
@@ -629,12 +631,11 @@
 
         const state = {
             members: [],
-            dues: {}, // year -> memberId -> array(12) of 'P'|'U'|'E'|'L'
+            dues: {},
             transactions: [],
             motofestShifts: []
         };
 
-        // Dinamik yıllar: 2025'ten içinde bulunulan yıla (2027+) kadar otomatik sekme açılır
         function getAvailableYears() {
             const maxYear = Math.max(2026, SYSTEM_YEAR);
             const years = [];
@@ -644,18 +645,24 @@
 
         function renderYearTabs() {
             const container = document.getElementById('duesYearTabs');
-            if (!container) return;
-            const years = getAvailableYears();
-            container.innerHTML = years.map(y => {
-                const active = y === currentDuesYear;
-                return `<button onclick="setDuesYear(${y})" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${active ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'}">${y}</button>`;
-            }).join('');
+            if (container) {
+                container.innerHTML = getAvailableYears().map(y => {
+                    const active = y === currentDuesYear;
+                    return `<button onclick="setDuesYear(${y})" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${active ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'}">${y}</button>`;
+                }).join('');
+            }
+            const txYearSel = document.getElementById('txYearFilter');
+            if (txYearSel) {
+                const prev = txYearSel.value || 'ALL';
+                const years = getAvailableYears();
+                txYearSel.innerHTML = `<option value="ALL">Tüm Yıllar</option>` + years.map(y => `<option value="${y}">${y} Yılı</option>`).join('');
+                txYearSel.value = years.map(String).includes(prev) ? prev : 'ALL';
+            }
         }
 
         function ensureMemberDuesForYear(m, year) {
             if (!state.dues[year]) state.dues[year] = {};
             if (state.dues[year][m.id]) return;
-
             const isExemptType = m.type === 'Aidatsız';
             const arr = Array(12).fill(isExemptType ? 'E' : 'U');
             if (year === 2025) {
@@ -664,7 +671,6 @@
             state.dues[year][m.id] = arr;
         }
 
-        // Ayrılış tarihinden itibaren ilgili ayı ve sonrasını 'L' (Ayrıldı) olarak damgalar
         function applyLeaveDateStamps() {
             const years = getAvailableYears();
             state.members.forEach(m => {
@@ -672,8 +678,7 @@
                 const d = new Date(m.leaveDate);
                 if (isNaN(d)) return;
                 const lYear = d.getFullYear();
-                const lMonth = d.getMonth(); // 0-11
-
+                const lMonth = d.getMonth();
                 years.forEach(y => {
                     ensureMemberDuesForYear(m, y);
                     if (y > lYear) {
@@ -683,6 +688,21 @@
                     }
                 });
             });
+        }
+
+        // 2025 ve 2026 yıllarında Aidatlar sekmesinde Ödendi ('P') olan toplamları defter tipine göre hesaplar
+        function getLegacyPaidDues(yearFilter = 'ALL', bookFilter = 'ALL') {
+            let total = 0;
+            const legacyYears = [2025, 2026].filter(y => yearFilter === 'ALL' || String(y) === String(yearFilter));
+            legacyYears.forEach(y => {
+                state.members.forEach(m => {
+                    const book = m.type === 'Resmi' ? 'Resmi' : 'Gayriresmi';
+                    if (bookFilter !== 'ALL' && book !== bookFilter) return;
+                    const arr = (state.dues[y] && state.dues[y][m.id]) || [];
+                    arr.forEach(st => { if (st === 'P') total += MONTHLY_DUE_AMOUNT; });
+                });
+            });
+            return total;
         }
 
         async function verileriYukle() {
@@ -714,8 +734,7 @@
                 }).filter(m => m.name !== '');
 
                 state.dues = {};
-                const years = getAvailableYears();
-                years.forEach(y => {
+                getAvailableYears().forEach(y => {
                     state.dues[y] = {};
                     state.members.forEach(m => ensureMemberDuesForYear(m, y));
                 });
@@ -868,7 +887,7 @@
             dashboard: { title: 'Genel Bakış (Dashboard)', sub: 'Afyon Scooter ve Motosiklet Derneği güncel finansal özeti' },
             members: { title: 'Üye Yönetimi (CRM)', sub: 'Dernek üyeleri, kurul görevleri ve ayrılış durumları' },
             dues: { title: 'Aidat & Tahsilat Takibi', sub: 'Yıl bazlı 12 aylık aidat matrisi ve Kasa/Banka entegrasyonu' },
-            transactions: { title: 'Kasa, Banka & Hareketler', sub: 'Resmi ve gayriresmi defter gelir-gider kayıtları' },
+            transactions: { title: 'Kasa, Banka & Hareketler', sub: 'Yıl bazlı gelir-gider kayıtları ve 2025-2026 aidat toplamları' },
             events: { title: 'Motofest & Görev Planlama', sub: 'Motofest 2025 bütçe özeti ve saha vardiya çizelgesi' }
         };
         function switchTab(tab) {
@@ -893,9 +912,13 @@
             if (tab === 'events') renderEvents();
         }
 
-        // STATS
+        // STATS (Dashboard için 2025-2026 ödenen aidatlar da dahil edilir)
         function getFinancialStats() {
-            let offInc = 0, offExp = 0, unoffInc = 0, unoffExp = 0, mfInc = 0, mfExp = 0;
+            let offInc = getLegacyPaidDues('ALL', 'Resmi');
+            let offExp = 0;
+            let unoffInc = getLegacyPaidDues('ALL', 'Gayriresmi');
+            let unoffExp = 0, mfInc = 0, mfExp = 0;
+
             state.transactions.forEach(t => {
                 if (t.book === 'Resmi') { if (t.type === 'Gelir') offInc += t.amount; else offExp += t.amount; }
                 else { if (t.type === 'Gelir') unoffInc += t.amount; else unoffExp += t.amount; }
@@ -1034,11 +1057,7 @@
         }
 
         // DUES FUNCTIONS
-        function setDuesYear(year) {
-            currentDuesYear = year;
-            renderYearTabs();
-            renderDuesMatrix();
-        }
+        function setDuesYear(year) { currentDuesYear = year; renderYearTabs(); renderDuesMatrix(); }
         function setDuesTypeFilter(dt) {
             currentDuesTypeFilter = dt;
             document.querySelectorAll('.dues-type-btn').forEach(btn => {
@@ -1069,7 +1088,6 @@
                 return;
             }
 
-            // 2027 ve sonrasında Ödenmedi -> Ödendi geçişinde Kasa/Banka ve Tarih modalı aç
             if (cur === 'U' && currentDuesYear >= 2027) {
                 activeDuePaymentContext = { member, monthIdx, year: currentDuesYear };
                 document.getElementById('duePaymentInfoText').textContent = `${member.name} — ${MONTH_NAMES[monthIdx]} ${currentDuesYear} (${formatCurrency(MONTHLY_DUE_AMOUNT)})`;
@@ -1086,11 +1104,11 @@
             else { nextCode = 'U'; sheetStatus = 'ODENMEDI'; amount = MONTHLY_DUE_AMOUNT; }
 
             arr[monthIdx] = nextCode;
-            const key = `${memberId}_${currentDuesYear}_${monthIdx + 1}`;
-            pendingDuesMap.set(key, { member_id: memberId, year: currentDuesYear, month: monthIdx + 1, status: sheetStatus, amount, payment_method: '', payment_date: '' });
+            pendingDuesMap.set(`${memberId}_${currentDuesYear}_${monthIdx + 1}`, { member_id: memberId, year: currentDuesYear, month: monthIdx + 1, status: sheetStatus, amount, payment_method: '', payment_date: '' });
 
             renderDuesMatrix();
             renderDashboard();
+            renderTransactions();
             updateSaveDuesButton();
         }
 
@@ -1108,45 +1126,26 @@
             const payMethod = document.getElementById('duePaymentMethod').value;
 
             state.dues[year][member.id][monthIdx] = 'P';
-            const key = `${member.id}_${year}_${monthIdx + 1}`;
-            pendingDuesMap.set(key, {
-                member_id: member.id,
-                year,
-                month: monthIdx + 1,
-                status: 'ODENDI',
-                amount: MONTHLY_DUE_AMOUNT,
-                payment_method: payMethod,
-                payment_date: payDate
+            pendingDuesMap.set(`${member.id}_${year}_${monthIdx + 1}`, {
+                member_id: member.id, year, month: monthIdx + 1,
+                status: 'ODENDI', amount: MONTHLY_DUE_AMOUNT,
+                payment_method: payMethod, payment_date: payDate
             });
 
-            // Kasa & Banka hareketlerine otomatik Aidat Geliri olarak ekle
             const book = member.type === 'Resmi' ? 'Resmi' : 'Gayriresmi';
             const desc = `${member.name} - ${MONTH_NAMES[monthIdx]} ${year} Aidat (${payMethod})`;
             try {
                 const txRes = await postToSheet('ADD_TRANSACTION', {
-                    tx_date: payDate,
-                    book_type: book === 'Resmi' ? 'RESMI' : 'GAYRIRESMI',
-                    tx_type: 'GELIR',
-                    category: 'Aidat',
-                    amount: MONTHLY_DUE_AMOUNT,
-                    description: desc,
-                    sender_name: member.name,
-                    event_name: '',
-                    payment_method: payMethod
+                    tx_date: payDate, book_type: book === 'Resmi' ? 'RESMI' : 'GAYRIRESMI',
+                    tx_type: 'GELIR', category: 'Aidat', amount: MONTHLY_DUE_AMOUNT,
+                    description: desc, sender_name: member.name, event_name: '', payment_method: payMethod
                 });
                 state.transactions.unshift({
-                    id: txRes.id || Date.now(),
-                    date: payDate,
-                    desc,
-                    category: 'Aidat',
-                    book,
-                    type: 'Gelir',
-                    method: payMethod,
-                    amount: MONTHLY_DUE_AMOUNT
+                    id: txRes.id || Date.now(), date: payDate, desc, category: 'Aidat',
+                    book, type: 'Gelir', method: payMethod, amount: MONTHLY_DUE_AMOUNT
                 });
                 showToast('Aidat ödendi işaretlendi ve Kasa/Banka\'ya gelir olarak işlendi!');
             } catch (err) {
-                console.error(err);
                 showToast('Gelir kaydı Kasa\'ya eklenirken hata oluştu.', 'error');
             }
 
@@ -1164,9 +1163,7 @@
                     pendingDuesMap.clear();
                     updateSaveDuesButton();
                     showToast(`${res.count} aidat değişikliği Google Sheets'e kaydedildi.`);
-                } else {
-                    showToast('Kaydedilemedi: ' + (res?.error || 'Bilinmeyen hata'), 'error');
-                }
+                } else showToast('Kaydedilemedi: ' + (res?.error || 'Bilinmeyen hata'), 'error');
             } catch (err) {
                 showToast('Bağlantı hatası oluştu.', 'error');
             } finally { btn.disabled = false; }
@@ -1217,7 +1214,7 @@
             }).join('');
         }
 
-        // TRANSACTIONS
+        // TRANSACTIONS (Yıl bazlı filtre + 2025-2026 aidat toplamı dahil!)
         function setTxBookFilter(book) {
             currentTxBookFilter = book;
             document.querySelectorAll('.tx-book-btn').forEach(btn => {
@@ -1228,32 +1225,48 @@
             renderTransactions();
         }
         function renderTransactions() {
+            const yearFilter = document.getElementById('txYearFilter')?.value || 'ALL';
             const typeFilter = document.getElementById('txTypeFilter').value;
             const methodFilter = document.getElementById('txMethodFilter').value;
-            const filtered = state.transactions.filter(t =>
-                (currentTxBookFilter === 'ALL' || t.book === currentTxBookFilter) &&
-                (typeFilter === 'ALL' || t.type === typeFilter) &&
-                (methodFilter === 'ALL' || t.method === methodFilter)
-            );
 
-            // Üst KPI Kartlarını filtreye göre hesapla
-            let fInc = 0, fExp = 0, fKasa = 0, fBanka = 0;
+            const filtered = state.transactions.filter(t => {
+                const txYear = String(t.date || '').slice(0, 4);
+                return (yearFilter === 'ALL' || txYear === yearFilter) &&
+                    (currentTxBookFilter === 'ALL' || t.book === currentTxBookFilter) &&
+                    (typeFilter === 'ALL' || t.type === typeFilter) &&
+                    (methodFilter === 'ALL' || t.method === methodFilter);
+            });
+
+            // Banka/Kasa hareketlerinden gelen tutarlar
+            let txInc = 0, txExp = 0, fKasa = 0, fBanka = 0;
             filtered.forEach(t => {
                 if (t.type === 'Gelir') {
-                    fInc += t.amount;
+                    txInc += t.amount;
                     if (t.method === 'KASA') fKasa += t.amount; else fBanka += t.amount;
                 } else {
-                    fExp += t.amount;
+                    txExp += t.amount;
                     if (t.method === 'KASA') fKasa -= t.amount; else fBanka -= t.amount;
                 }
             });
-            document.getElementById('txKpiIncome').textContent = formatCurrency(fInc);
-            document.getElementById('txKpiExpense').textContent = formatCurrency(fExp);
-            document.getElementById('txKpiNet').textContent = formatCurrency(fInc - fExp);
+
+            // 2025 ve 2026 yıllarına ait banka hareketinde görünmeyen ödenen aidat toplamları
+            const legacyDuesInc = (typeFilter === 'ALL' || typeFilter === 'Gelir')
+                ? getLegacyPaidDues(yearFilter, currentTxBookFilter)
+                : 0;
+
+            const totalIncome = txInc + legacyDuesInc;
+
+            document.getElementById('txKpiIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('txKpiIncomeSub').textContent = `2025-26 Aidat: ${formatCurrency(legacyDuesInc)} | Hareket: ${formatCurrency(txInc)}`;
+            document.getElementById('txKpiExpense').textContent = formatCurrency(txExp);
+            document.getElementById('txKpiNet').textContent = formatCurrency(totalIncome - txExp);
             document.getElementById('txKpiSplit').textContent = `Kasa: ${formatCurrency(fKasa)} | Banka: ${formatCurrency(fBanka)}`;
 
             const tbody = document.getElementById('transactionsTableBody');
-            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="9" class="px-5 py-8 text-center text-xs text-slate-400">Seçili filtrelere uygun işlem bulunamadı.</td></tr>`; return; }
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="px-5 py-8 text-center text-xs text-slate-400">Seçili yılda/filtrede banka-kasa hareketi bulunmuyor.${legacyDuesInc > 0 ? ' (2025-2026 ödenen aidat toplamı üstteki KPI kartına dahil edildi.)' : ''}</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = filtered.map(t => `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
