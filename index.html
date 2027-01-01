@@ -928,9 +928,13 @@
         }
 
         function getFilteredDuesMembers() {
-            if (currentDuesTypeFilter === 'ALL') return state.members;
-            if (currentDuesTypeFilter === 'Resmi') return state.members.filter(m => m.type === 'Resmi');
-            return state.members.filter(m => m.type === 'Gayriresmi' || m.type === 'Duyuru' || m.type === 'Aidatsız');
+            let list = state.members;
+            if (currentDuesTypeFilter === 'Resmi') {
+                list = state.members.filter(m => m.type === 'Resmi');
+            } else if (currentDuesTypeFilter !== 'ALL') {
+                list = state.members.filter(m => m.type === 'Gayriresmi' || m.type === 'Duyuru' || m.type === 'Aidatsız');
+            }
+            return [...list].sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? ''), 'tr', { sensitivity: 'base' }));
         }
 
         function getDuesStats(year, membersList = null) {
@@ -1023,7 +1027,12 @@
                 const matchQ = String(m.name ?? '').toLowerCase().includes(q) || String(m.role ?? '').toLowerCase().includes(q);
                 return matchQ && (tFilter === 'ALL' || m.type === tFilter) && (sFilter === 'ALL' || m.status === sFilter);
             });
-
+            const filtered = state.members
+                .filter(m => {
+                    const matchQ = String(m.name ?? '').toLowerCase().includes(q) || String(m.role ?? '').toLowerCase().includes(q);
+                    return matchQ && (tFilter === 'ALL' || m.type === tFilter) && (sFilter === 'ALL' || m.status === sFilter);
+                })
+                .sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? ''), 'tr', { sensitivity: 'base' }));
             const tbody = document.getElementById('membersTableBody');
             if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`; return; }
 
