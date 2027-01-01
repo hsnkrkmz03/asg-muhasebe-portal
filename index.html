@@ -1019,22 +1019,23 @@
             });
         }
 
-        function renderMembers() {
+function renderMembers() {
             const q = String(document.getElementById('memberSearch').value ?? '').toLowerCase();
             const tFilter = document.getElementById('memberTypeFilter').value;
             const sFilter = document.getElementById('memberStatusFilter').value;
-            const filtered = state.members.filter(m => {
-                const matchQ = String(m.name ?? '').toLowerCase().includes(q) || String(m.role ?? '').toLowerCase().includes(q);
-                return matchQ && (tFilter === 'ALL' || m.type === tFilter) && (sFilter === 'ALL' || m.status === sFilter);
-            });
+
             const filtered = state.members
                 .filter(m => {
                     const matchQ = String(m.name ?? '').toLowerCase().includes(q) || String(m.role ?? '').toLowerCase().includes(q);
                     return matchQ && (tFilter === 'ALL' || m.type === tFilter) && (sFilter === 'ALL' || m.status === sFilter);
                 })
                 .sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? ''), 'tr', { sensitivity: 'base' }));
+
             const tbody = document.getElementById('membersTableBody');
-            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`; return; }
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Üye kaydı bulunamadı.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = filtered.map(m => {
                 const safeName = String(m.name ?? '').replace(/'/g, "\\'");
